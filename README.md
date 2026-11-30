@@ -62,7 +62,7 @@ You pay for the agent's tokens; GPU time is free. Before you submit, `marstrace 
 
 - [docs/protocol.md](docs/protocol.md): every option, if you'd rather use the `marstrace` CLI directly
 - [examples/](examples/): a profiling job and an optimization job you can copy
-- Your code runs on a fresh GPU machine with no network, which is deleted afterwards. Uploads are kept for 24 hours and results for 30 days.
+- Your code runs on a fresh GPU machine with no network, which is deleted afterwards. Your uploads are deleted 24 hours after the job ends, and results 30 days after.
 - Questions and bugs: [open an issue](https://github.com/mars-compute-ai/MarsTrace/issues)
 
 ## License

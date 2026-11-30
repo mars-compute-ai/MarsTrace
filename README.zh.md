@@ -62,7 +62,7 @@ GPU：H200、B200 和 B300，CUDA 13.0。
 
 - [docs/protocol.md](docs/protocol.md)：所有选项，适合想直接用 `marstrace` 命令行的人
 - [examples/](examples/)：一个 profile 示例和一个优化示例，可以直接照抄
-- 你的代码跑在一台全新、不联网的 GPU 机器上，用完即删。上传的文件保留 24 小时，结果保留 30 天。
+- 你的代码跑在一台全新、不联网的 GPU 机器上，用完即删。上传的文件在 job 结束 24 小时后删除，结果在 30 天后删除。
 - 问题和 bug：[提 issue](https://github.com/mars-compute-ai/MarsTrace/issues)
 
 ## 许可证
