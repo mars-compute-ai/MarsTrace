@@ -44,6 +44,8 @@ agent 会准备好 job，先给你看预估费用，再提交，最后把结果�
 
 ## 模式
 
+MarsTrace 目前是早期访问：MarsCompute 为你的 workspace 开通之后，job 才会运行。申请开通请[提一个 issue](https://github.com/mars-compute-ai/MarsTrace/issues)。
+
 | 模式 | 得到什么 | 用时 |
 |---|---|---|
 | **只做 profile**（`fast`） | kernel 内部的时间线（按循环、阶段、warp 角色），加上时间花在哪的分析 | 几分钟 |

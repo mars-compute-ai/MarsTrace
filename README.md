@@ -44,6 +44,8 @@ The agent prepares the job, shows you its estimated cost, submits it, and reads 
 
 ## Modes
 
+MarsTrace is in early access: jobs run once MarsCompute enables your workspace. To ask for access, [open an issue](https://github.com/mars-compute-ai/MarsTrace/issues).
+
 | Mode | What you get | Time |
 |---|---|---|
 | **Profile only** (`fast`) | A timeline inside your kernel (per loop, phase and warp role), with an analysis of where the time goes | minutes |
