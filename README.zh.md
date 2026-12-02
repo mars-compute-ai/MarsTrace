@@ -18,6 +18,8 @@
    在 **Models** 下选 **MarsTrace**，创建一个 key。key 以 `mt_live_` 开头，只显示一次，请自己保存好。
    workspace 管理员可以在同一个表单里给它设一个总消费上限（lifetime spending limit）。
 
+   ![创建 key](docs/images/create-key.jpg)
+
 ## 2. 接上你的 agent
 
 ```bash
