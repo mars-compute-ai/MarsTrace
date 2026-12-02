@@ -425,7 +425,7 @@ class CommandLineTest(unittest.TestCase):
             with contextlib.redirect_stderr(stderr):
                 self.assertEqual(CommandLine.run(["credit"]), 1)
         self.assertIn("marstrace: set MARSTRACE_API_KEY", stderr.getvalue())
-        self.assertIn("console.marscompute.ai/tenant/trace/keys", stderr.getvalue())
+        self.assertIn("console.marscompute.ai/tenant/api-keys", stderr.getvalue())
 
     def test_guide_lists_and_prints_the_skills(self) -> None:
         status, output, _ = self.run_cli("guide")

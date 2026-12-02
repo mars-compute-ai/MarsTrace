@@ -106,7 +106,7 @@ class McpStdioTest(unittest.TestCase):
         self.assertFalse(remote.get("isError", False))
         text = remote["content"][0]["text"]
         self.assertIn("# Tracing a kernel with MarsTrace", text)
-        self.assertIn("tenant/trace/keys", text)
+        self.assertIn("tenant/api-keys", text)
         self.assertNotIn("name: marstrace-remote", text)
         read = self.call("marstrace_guide", topic="read")["content"][0]["text"]
         self.assertIn("Gate the trace first", read)
@@ -288,7 +288,7 @@ class McpWithoutKeyTest(unittest.TestCase):
         self.assertTrue(credit["isError"])
         error = json.loads(credit["content"][0]["text"])["error"]
         self.assertEqual(error["code"], "api_key_missing")
-        for step in ("/register", "/tenant/billing/credits", "/tenant/trace/keys", "export MARSTRACE_API_KEY"):
+        for step in ("/register", "/tenant/billing/credits", "/tenant/api-keys", "export MARSTRACE_API_KEY"):
             self.assertIn(step, error["message"])
         guide = self.send(3, "tools/call", {"name": "marstrace_guide", "arguments": {"topic": "read"}})["result"]
         self.assertFalse(guide.get("isError", False))

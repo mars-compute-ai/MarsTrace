@@ -14,9 +14,9 @@
 
    ![充值](docs/images/add-credit.jpg)
 
-3. 打开 **MarsTrace › Keys**，创建一个 key（`mt_live_...`）。key 只显示一次，请自己保存好。
-
-   ![创建 key](docs/images/create-key.jpg)
+3. 打开 **API keys** 页面 [console.marscompute.ai/tenant/api-keys](https://console.marscompute.ai/tenant/api-keys)，
+   在 **Models** 下选 **MarsTrace**，创建一个 key。key 以 `mt_live_` 开头，只显示一次，请自己保存好。
+   workspace 管理员可以在同一个表单里给它设一个总消费上限（lifetime spending limit）。
 
 ## 2. 接上你的 agent
 
