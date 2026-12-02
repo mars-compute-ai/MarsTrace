@@ -14,9 +14,9 @@ Profile and optimize CUDA kernels on cloud GPUs, straight from your coding agent
 
    ![Add credit](docs/images/add-credit.jpg)
 
-3. Open **MarsTrace › Keys** and create a key (`mt_live_...`). It is shown only once.
-
-   ![Create a key](docs/images/create-key.jpg)
+3. Open **API keys** at [console.marscompute.ai/tenant/api-keys](https://console.marscompute.ai/tenant/api-keys),
+   choose **MarsTrace** under **Models** and create a key. It starts with `mt_live_` and is
+   shown only once. A workspace admin can give it a lifetime spending limit in the same form.
 
 ## 2. Connect your agent
 

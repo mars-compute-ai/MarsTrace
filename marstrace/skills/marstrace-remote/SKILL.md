@@ -28,9 +28,10 @@ browser and shell; the agent cannot do them:
 3. **Add credit** at https://console.marscompute.ai/tenant/billing/credits, by card. A job
    starts only while the available balance reaches the minimum that `marstrace credit`
    shows (section 5), so add at least that.
-4. **Create a MarsTrace key** at https://console.marscompute.ai/tenant/trace/keys. It starts
-   with `mt_live_` and is shown once. The console's other API keys, for its models, do not
-   work with MarsTrace.
+4. **Create a MarsTrace key** at https://console.marscompute.ai/tenant/api-keys: choose
+   **MarsTrace** under **Models**. It starts with `mt_live_` and is shown once. The console's
+   other API keys, for its models, do not work with MarsTrace. A workspace admin can give the
+   key a lifetime spending limit in the same form.
 5. **Hand the key to the client** in the shell that starts the agent, e.g.
    `export MARSTRACE_API_KEY=mt_live_...` in the shell profile, then restart the agent: the
    MCP server reads the key from its environment. Never ask the user to paste the key into
@@ -270,7 +271,9 @@ recorded request, and the service answers with the job it already started.
   bounds; a second one retries a failure at the price of what both use.
 - **`insufficient_credit`, `spending_limit_exceeded` and `billing_suspended`** mean the
   balance is below the minimum or billing is not active; they name the console page where
-  credit is added. Give it to the user. Do not retry.
+  credit is added. `spending_limit_exceeded` can also mean what is left of the key's own
+  spending limit is below the minimum; its message then says a workspace admin can raise
+  the limit on the API keys page. Give it to the user. Do not retry.
 - **`too_many_jobs`** means the workspace already has its maximum of queued jobs; wait the
   `retry after` time, or for one to start.
 - **`marstrace cancel <job>`** stops a job the user no longer wants; it is charged what its

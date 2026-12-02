@@ -226,7 +226,7 @@ contract:
 | `invalid_request` | 400 | the message names the field; a CUDA version the hardware does not offer names the ones it does |
 | `api_key_missing` | none | raised by the client, before any call, when `MARSTRACE_API_KEY` holds no `mt_live_` key; names the console steps that give one |
 | `authentication_required` | 401 | set `MARSTRACE_API_KEY` to a live key |
-| `insufficient_credit`, `spending_limit_exceeded`, `billing_suspended` | 402 | the available balance is below the minimum a job needs, or billing is not active; names the console page where credit is added |
+| `insufficient_credit`, `spending_limit_exceeded`, `billing_suspended` | 402 | the available balance is below the minimum a job needs, or billing is not active; names the console page where credit is added. `spending_limit_exceeded` also answers when what is left of the key's own lifetime spending limit is below that minimum; its message says a workspace admin can raise the limit on the API keys page |
 | `forbidden` | 403 | the account or workspace is not active for MarsTrace |
 | `not_found` | 404 | no such job or upload for this account |
 | `idempotency_conflict` | 409 | the key was used with another request; submit with a fresh key |
