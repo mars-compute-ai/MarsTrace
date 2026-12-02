@@ -18,6 +18,8 @@ Profile and optimize CUDA kernels on cloud GPUs, straight from your coding agent
    choose **MarsTrace** under **Models** and create a key. It starts with `mt_live_` and is
    shown only once. A workspace admin can give it a lifetime spending limit in the same form.
 
+   ![Create a key](docs/images/create-key.jpg)
+
 ## 2. Connect your agent
 
 ```bash
