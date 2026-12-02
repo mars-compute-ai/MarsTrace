@@ -23,7 +23,7 @@ Profile and optimize CUDA kernels on cloud GPUs, straight from your coding agent
 ## 2. Connect your agent
 
 ```bash
-pip install 'git+https://github.com/mars-compute-ai/MarsTrace@v0.3.1'
+pip install 'git+https://github.com/mars-compute-ai/MarsTrace@v0.3.2'
 export MARSTRACE_API_KEY=mt_live_...
 ```
 

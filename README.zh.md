@@ -23,7 +23,7 @@
 ## 2. 接上你的 agent
 
 ```bash
-pip install 'git+https://github.com/mars-compute-ai/MarsTrace@v0.3.1'
+pip install 'git+https://github.com/mars-compute-ai/MarsTrace@v0.3.2'
 export MARSTRACE_API_KEY=mt_live_...
 ```
 
