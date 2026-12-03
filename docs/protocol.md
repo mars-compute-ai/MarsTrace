@@ -292,8 +292,9 @@ remote MCP tools: `marstrace_hardware`, `marstrace_credit`, `marstrace_estimate`
 take a job directory and upload it themselves, so the remote `marstrace_upload` and
 `marstrace_upload_complete` have no local counterpart. The local tools are
 `marstrace_guide`, `marstrace_cubin_find`, `marstrace_cubin_show`, `marstrace_fetch` and
-`marstrace_show`; `marstrace_guide` returns the skills `marstrace-remote` (topic `remote`) and
-`marstrace-read` (topic `read`) that the package ships, as `marstrace guide` prints them.
+`marstrace_show`; `marstrace_guide` returns the skills the package ships (topics `submit`,
+`timeline`, `bubbles`, `stats`) and the full references (topics `remote` and `read`), as
+`marstrace guide` prints them.
 The server starts without `MARSTRACE_API_KEY`: the local tools answer, and a tool that calls
 the service answers `api_key_missing` with the steps that give the user a key.
 `marstrace_show` with `--json` answers the JSON alone.

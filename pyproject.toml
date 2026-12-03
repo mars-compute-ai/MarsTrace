@@ -28,7 +28,7 @@ Source = "https://github.com/mars-compute-ai/MarsTrace"
 marstrace = "marstrace.cli:main"
 
 [tool.setuptools.package-data]
-marstrace = ["skills/*/SKILL.md"]
+marstrace = ["skills/*/*.md"]
 
 [tool.setuptools.packages.find]
 include = [

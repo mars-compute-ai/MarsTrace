@@ -111,8 +111,9 @@ class McpServer:
     SERVER_VERSION = "0.3.2"
     INSTRUCTIONS = (
         "Trace the timeline inside a CUDA kernel on a cloud GPU with MarsTrace. Before the first job, "
-        "read marstrace_guide with topic remote, and before reading a trace, topic read: they hold "
-        "the whole workflow. The user needs a MarsCompute account with credit and a MarsTrace key "
+        "read marstrace_guide with topic submit, and after fetching a trace, topics timeline, bubbles "
+        "and stats (the marstrace timeline, bubbles, stats and compare commands read it); topics "
+        "remote and read are the full references. The user needs a MarsCompute account with credit and a MarsTrace key "
         "(mt_live_...) in MARSTRACE_API_KEY; a tool that calls the service without one answers how to "
         "get it. A job is a local directory holding marstrace.toml: hardware (an id from "
         "marstrace_hardware), intent (what the trace should answer, with the problem size), "
@@ -437,17 +438,17 @@ class McpServer:
         return [
             McpTool(
                 name="marstrace_guide",
-                description="How to use MarsTrace, in full: topic remote is setting up an account and "
-                "a key, finding the cubin, gathering the workspace, sizing the caps, estimating, "
-                "submitting and fetching; topic read is gating a trace and reading it with "
-                "marstrace_show. Needs no key. Read remote before the first job and read before the "
-                "first trace.",
+                description="How to use MarsTrace. Short guides: submit (account, GPU, cubin, "
+                "marstrace.toml, record budget, estimate, submit, fetch), timeline (draw a trace), "
+                "bubbles (find waits and gaps), stats (numbers, and comparing two traces). Full "
+                "references: remote (every manifest key, cap and charge) and read (gating a trace, "
+                "the marstrace_show views, selection tokens). Needs no key.",
                 map_input_schema=McpServer._schema(
                     map_property={
                         "topic": {
                             "type": "string",
                             "enum": AgentGuide.topics(),
-                            "description": "remote or read",
+                            "description": "submit, timeline, bubbles, stats, remote or read",
                         },
                     },
                     list_required=["topic"],
@@ -651,7 +652,7 @@ class McpServer:
                 "result-manifest.json beside it first: an unusable or partial trace limits what it "
                 "can support. Times are in the report's clock (ns, or cyc for an sm clock), and a "
                 "warp-level run's rows are warps. With --json the answer is the JSON alone. "
-                "marstrace_guide topic read says how to find the bubbles.",
+                "marstrace_guide topics bubbles and read say how to find the bubbles.",
                 map_input_schema=McpServer._schema(
                     map_property={
                         "trace": {"type": "string", "description": "the marstrace.json"},

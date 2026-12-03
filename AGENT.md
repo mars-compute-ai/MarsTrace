@@ -18,8 +18,13 @@ trace a kernel. An agent that only uses the client should read
     written, and its summary, read for a person.
   - `mcp.py`: the stdio MCP server.
   - `cli.py`: the commands.
+- `marstrace/trace/`: `marstrace timeline`, `bubbles`, `stats` and `compare`, read on top of the
+  viewer's pairing: `model.py` loads a run into rows of region intervals, the other modules each
+  answer one command.
 - `marstrace/viewer/`: `marstrace show`. It is generated; see the constraints below.
-- `marstrace/skills/`: the `marstrace-remote` and `marstrace-read` skills. The wheel,
+- `marstrace/skills/`: the `marstrace-submit`, `marstrace-timeline`, `marstrace-bubbles` and
+  `marstrace-stats` skills; `marstrace-submit/reference.md` and `marstrace-timeline/reference.md`
+  are the full references (`marstrace guide remote` and `read`). The wheel,
   `.claude-plugin/` and `.mcp.json` package them with the MCP server for Claude Code.
 - `docs/protocol.md`: how `marstrace.toml` maps onto the MarsTrace API, and what the results hold.
 - `examples/matmul/`: a job built from `src/matmul.cu` with the command in its
@@ -89,7 +94,8 @@ Conventional Commits form, with no agent attribution.
 4. Install the tag into a fresh environment
    (`pip install 'git+https://github.com/mars-compute-ai/MarsTrace@vX.Y.Z'`) and check
    `pip show mars-trace` and `marstrace --help`.
-5. Update the version the README's quick start and the `marstrace-remote` skill install.
+5. Update the version the README's quick start and `marstrace/skills/marstrace-submit/reference.md`
+   install.
 
 ## Using the client
 
@@ -110,5 +116,5 @@ Conventional Commits form, with no agent attribution.
     divided by SMs;
   - a traced span shorter than the kernel time means work outside the traced sites or
     launch overhead, which the UNSEEN finding quantifies.
-- **Read the trace with `marstrace show`**, not a hand-written JSON parser. The skill
-  `marstrace-read` says which view answers which question.
+- **Read the trace with the `marstrace` commands** (`timeline`, `bubbles`, `stats`, `compare`,
+  `show`), not a hand-written JSON parser. The skills say which command answers which question.

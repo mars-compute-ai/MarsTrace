@@ -107,7 +107,7 @@ class McpStdioTest(unittest.TestCase):
         text = remote["content"][0]["text"]
         self.assertIn("# Tracing a kernel with MarsTrace", text)
         self.assertIn("tenant/api-keys", text)
-        self.assertNotIn("name: marstrace-remote", text)
+        self.assertNotIn("name: marstrace-submit", text)
         read = self.call("marstrace_guide", topic="read")["content"][0]["text"]
         self.assertIn("Gate the trace first", read)
         self.assertEqual(self.send("tools/call", {"name": "marstrace_guide", "arguments": {}})["error"]["code"], -32602)
