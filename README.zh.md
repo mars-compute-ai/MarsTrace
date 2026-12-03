@@ -45,7 +45,11 @@ claude plugin install marstrace@marscompute
 其他 MCP 客户端：
 
 ```json
-{"mcpServers": {"marstrace": {"command": "marstrace", "args": ["mcp"], "env": {"MARSTRACE_API_KEY": "mt_live_..."}}}}
+{
+  "mcpServers": {
+    "marstrace": {"command": "marstrace", "args": ["mcp"], "env": {"MARSTRACE_API_KEY": "mt_live_..."}}
+  }
+}
 ```
 
 ## CLI
