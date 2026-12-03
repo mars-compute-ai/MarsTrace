@@ -2,8 +2,6 @@
 
 See what runs inside your CUDA kernel, warp by warp, on cloud H200, B200 and B300 GPUs, from your coding agent.
 
-[中文](README.zh.md)
-
 ![FlashAttention-4 forward on a B300: one CTA's warp roles over time](docs/images/fa4-b300-timeline.svg)
 
 *A real MarsTrace result: FlashAttention-4 on a B300. Each warp role works through 16 tiles; the zoom shows the roles handing over from tile #0 to #1 one after another, with small gaps between tiles. Drawn by `marstrace timeline`.*
