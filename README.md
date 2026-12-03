@@ -1,73 +1,67 @@
 # MarsTrace
 
-Profile and optimize CUDA kernels on cloud GPUs, straight from your coding agent. You don't need a local GPU.
+See what runs inside your CUDA kernel, warp by warp, on cloud H200, B200 and B300 GPUs, from your coding agent.
 
 [中文](README.zh.md)
 
-## 1. Get an API key
+![FlashAttention-4 forward on a B300: one CTA's warp roles over time](docs/images/fa4-b300-timeline.svg)
 
-1. Sign up at [console.marscompute.ai/register](https://console.marscompute.ai/register).
+*A real MarsTrace result: FlashAttention-4 on a B300. Each warp role works through 16 tiles; the zoom shows the roles handing over from tile #0 to #1 one after another, with small gaps between tiles. Drawn by `marstrace timeline`.*
 
-   ![Sign up](docs/images/signup.jpg)
+## What it does
 
-2. Add credit on the **Overview** page.
+- **Traces inside the kernel**: your agent sends a cubin and a prompt; an agent on a cloud GPU places probes and returns a per-warp timeline. No local GPU needed.
+- **Draws it**: `marstrace timeline` in the terminal, or as SVG/PNG.
+- **Finds bubbles**: `marstrace bubbles` sums waits and gaps by warp role, location and iteration.
+- **Measures**: `marstrace stats` gives region durations, iteration times and role overlap; `marstrace compare` diffs two traces.
+- **Built for agents**: an MCP server, `--json` on every command, and skills that teach the workflow.
 
-   ![Add credit](docs/images/add-credit.jpg)
+## Quick start
 
-3. Open **API keys** at [console.marscompute.ai/tenant/api-keys](https://console.marscompute.ai/tenant/api-keys),
-   choose **MarsTrace** under **Models** and create a key. It starts with `mt_live_` and is
-   shown only once. A workspace admin can give it a lifetime spending limit in the same form.
+1. Get a MarsTrace key (`mt_live_...`) at [console.marscompute.ai](https://console.marscompute.ai/register) ([steps](docs/account.md)). MarsTrace is in early access: jobs run once your workspace is enabled.
+2. Install and set the key:
+   ```bash
+   pip install 'git+https://github.com/mars-compute-ai/MarsTrace@v0.3.3'
+   export MARSTRACE_API_KEY=mt_live_...
+   ```
+3. Connect your agent (below), then ask it, e.g. *"Trace `flash_fwd` in `src/attn.py` on a B300 at seqlen 8192 and show me where each warp role waits."*
+4. Read the result:
+   ```bash
+   marstrace timeline marstrace-results/<job>/marstrace.json --by role
+   marstrace bubbles  marstrace-results/<job>/marstrace.json
+   ```
 
-   ![Create a key](docs/images/create-key.jpg)
+No job yet? In a clone of this repository, `marstrace stats examples/traces/fa4-b300.json` reads the sample above.
 
-## 2. Connect your agent
+## Connect your agent
 
-```bash
-pip install 'git+https://github.com/mars-compute-ai/MarsTrace@v0.3.2'
-export MARSTRACE_API_KEY=mt_live_...
-```
-
-For Claude Code:
+Claude Code:
 
 ```bash
 claude plugin marketplace add mars-compute-ai/MarsTrace
 claude plugin install marstrace@marscompute
 ```
 
-For other agents, add `marstrace mcp` as a stdio MCP server with `MARSTRACE_API_KEY` in its environment (see [.mcp.json](.mcp.json)).
+Any other MCP client:
 
-## 3. Ask
+```json
+{"mcpServers": {"marstrace": {"command": "marstrace", "args": ["mcp"], "env": {"MARSTRACE_API_KEY": "mt_live_..."}}}}
+```
 
-Then ask your agent in plain words, for example:
+## CLI
 
-> Trace `square_matrix_mul` in `src/matmul.cu` on an H200 with grid (16,16) and block (16,16), and tell me where the time goes.
+```bash
+marstrace estimate my-job                  # price a job directory (cubin + marstrace.toml)
+marstrace submit my-job --wait             # submit, wait, fetch into marstrace-results/<job>/
+marstrace timeline <result> --svg out.svg  # draw a CTA; --by role, --block, --from/--to, --zoom
+marstrace bubbles <result>                 # waits and gaps by role, location, iteration
+marstrace stats <result>                   # region and role statistics, overlap, slowest
+marstrace compare before.json after.json   # what changed between two traces
+```
 
-The agent prepares the job, shows you its estimated cost, submits it, and reads you the result.
+## Docs
 
-## Modes
-
-MarsTrace is in early access: jobs run once MarsCompute enables your workspace. To ask for access, [open an issue](https://github.com/mars-compute-ai/MarsTrace/issues).
-
-| Mode | What you get | Time |
-|---|---|---|
-| **Profile only** (`fast`) | A timeline inside your kernel (per loop, phase and warp role), with an analysis of where the time goes | minutes |
-| **Thinking, light** (`thinking-light`) | The profile, then an agent optimizes your kernel and returns a patch and a report | about 1 hour |
-| **Thinking, heavy** (`thinking-heavy`) | The same, with a larger budget for deeper changes | up to 5 hours |
-
-The thinking modes need your source code, plus commands to build, run and check it. The agent keeps a change only if it is measurably faster and still passes your check.
-
-GPUs: H200, B200 and B300, with CUDA 13.0.
-
-## Billing
-
-You pay for the agent's tokens; GPU time is free. Before you submit, `marstrace estimate` shows the typical cost and a hard cap. A job that delivers nothing usable is free.
-
-## More
-
-- [docs/protocol.md](docs/protocol.md): every option, if you'd rather use the `marstrace` CLI directly
-- [examples/](examples/): a profiling job and an optimization job you can copy
-- Your code runs on a fresh GPU machine with no network, which is deleted afterwards. Your uploads are deleted 24 hours after the job ends, and results 30 days after.
-- Questions and bugs: [open an issue](https://github.com/mars-compute-ai/MarsTrace/issues)
+[CLI](docs/cli.md), [MCP](docs/mcp.md), [account, modes and billing](docs/account.md), [protocol](docs/protocol.md), [skills](marstrace/skills/), [examples](examples/). Questions and bugs: [issues](https://github.com/mars-compute-ai/MarsTrace/issues).
 
 ## License
 
