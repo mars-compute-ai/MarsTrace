@@ -100,13 +100,12 @@ class WordingTests(unittest.TestCase):
         self.assertEqual(TraceRun.short_kernel("square_matrix_mul"), "square_matrix_mul")
 
     def test_the_samples_read_offline(self) -> None:
-        for name in ("fa4-b300.json", "deepgemm-b300.json"):
+        for name in ("fa4-b300.json", "fa4-b300-correction-waits.json"):
             status, output, _ = run_without_key("bubbles", os.path.join(REPOSITORY, "examples", "traces", name), "--json")
             self.assertEqual(status, 0)
             self.assertTrue(json.loads(output)["by_role"])
-        status, output, _ = run_without_key("bubbles", os.path.join(REPOSITORY, "examples", "traces", "deepgemm-b300.json"), "--json")
-        epilogue = next(role for role in json.loads(output)["by_role"] if role["role"] == "Epilogue Warp")
-        self.assertGreater(epilogue["wait"], 0)
+        status, output, _ = run_without_key("bubbles", os.path.join(REPOSITORY, "examples", "traces", "fa4-b300-correction-waits.json"), "--json")
+        self.assertGreater(json.loads(output)["by_role"][0]["wait"], 0)
         status, output, _ = run_without_key("show", os.path.join(REPOSITORY, "examples", "traces", "fa4-b300.json"), "--analysis")
         self.assertEqual(status, 0)
         self.assertIn("findings", output)

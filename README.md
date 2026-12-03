@@ -29,7 +29,7 @@ See what runs inside your CUDA kernel, warp by warp, on cloud H200, B200 and B30
    marstrace bubbles  marstrace-results/<job>/marstrace.json
    ```
 
-No job yet? In a clone of this repository, `marstrace stats examples/traces/fa4-b300.json` reads the sample above, `marstrace bubbles examples/traces/deepgemm-b300.json` a kernel with clear waits, and [examples/fa4-forward](examples/fa4-forward) prepares the FA4 job itself.
+No job yet? In a clone of this repository, `marstrace stats examples/traces/fa4-b300.json` reads the sample above, `marstrace bubbles examples/traces/fa4-b300-correction-waits.json` a role with wait regions, and [examples/fa4-forward](examples/fa4-forward) prepares the FA4 job itself.
 
 ## Connect your agent
 

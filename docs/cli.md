@@ -58,11 +58,8 @@ Time a warp does not work, summed four ways. A **wait** is time inside a wait re
 | `--top N` | rows per list (default 10) |
 | `--min T` | ignore bubbles shorter than T µs |
 
-`examples/traces/deepgemm-b300.json` shows clear waits: its epilogue warps wait 4.8 us of a
-6.4 us kernel for the tensor memory to fill. A smaller case:
-
 ```
-$ marstrace bubbles tests/fixtures/fa4-b300-correction-waits.json --top 3
+$ marstrace bubbles examples/traces/fa4-b300-correction-waits.json --top 3
 Bubbles by role (gap: no work or wait region open; wait: inside a wait region)
 | role            | rows | row time us |  gap us | wait us | bubble % | per row us |
 | Correction Warp |    8 |      2436.8 | 110.336 |   79.68 |      7.8 |     23.752 |
