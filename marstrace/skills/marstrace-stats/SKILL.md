@@ -13,6 +13,9 @@ marstrace stats <result> --top 20                                  # 20 slowest 
 marstrace stats <result> --json                                    # for computing
 ```
 
+Over MCP: `marstrace_stats` (`trace`, `top`) and `marstrace_compare` (`before`, `after`)
+answer the same JSON.
+
 ```
 | region            | role         | kind | count | p50 us | p95 us | max us | total us | share % |
 | softmax: one tile | Softmax Warp | work |   464 | 44.656 | 76.224 | 82.592 | 19085.5  |    53.4 |

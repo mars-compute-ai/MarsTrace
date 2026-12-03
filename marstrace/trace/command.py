@@ -71,7 +71,7 @@ class TraceCommands:
         if args.svg or args.png:
             svg = view.render_svg(
                 title=args.title,
-                zoom=TraceCommands._zoom(args.zoom),
+                zoom=TraceCommands.parse_zoom(args.zoom),
             )
             if args.svg:
                 Path(args.svg).write_text(svg)
@@ -95,8 +95,8 @@ class TraceCommands:
         )
 
     @staticmethod
-    def _zoom(text: str | None) -> tuple[float, float] | None:
-        """``FROM:TO`` as two numbers, or None."""
+    def parse_zoom(text: str | None) -> tuple[float, float] | None:
+        """``FROM:TO`` as two numbers, or None; the MCP tool reads its zoom the same way."""
         if text is None:
             return None
         first, separator, second = text.partition(":")

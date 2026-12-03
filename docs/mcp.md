@@ -2,8 +2,8 @@
 
 `marstrace mcp` is a stdio MCP server in the same package as the CLI. An agent hands it a
 job directory (the cubin and `marstrace.toml`, whose `intent` is the prompt) and gets back
-the trace result as a local `marstrace.json`. The CLI then reads that file
-(`marstrace timeline`, `bubbles`, `stats`, `compare`; see [cli.md](cli.md)).
+the trace result as a local `marstrace.json`, which the trace tools (or the CLI, see
+[cli.md](cli.md)) read.
 
 ## Configuration
 
@@ -33,8 +33,8 @@ answers how to get a key.
 
 ## Tools
 
-The usual order is: guide, hardware, (cubin_find), estimate, submit, wait, fetch, then the
-CLI on the fetched file.
+The usual order is: guide, hardware, (cubin_find), estimate, submit, wait, fetch, then
+timeline, bubbles and stats on the fetched file.
 
 | Tool | Arguments (* required) | What it does |
 | --- | --- | --- |
@@ -52,14 +52,20 @@ CLI on the fetched file.
 | `marstrace_result` | job_id* | the result manifest (quality, reason codes) and a download URL |
 | `marstrace_fetch` | job_id*, output | download `marstrace.json` and its manifest, and answer the delivered analysis |
 | `marstrace_show` | trace*, options | the low-level viewer on a fetched file (`marstrace show` options) |
+| `marstrace_timeline` | trace*, run, block, by, from, to, svg, svg_path, zoom, title | a CTA's lanes and intervals as JSON; with `svg` the image as text, with `svg_path` written to a file |
+| `marstrace_bubbles` | trace*, run, top, min | waits and gaps by role, location, iteration, and the longest |
+| `marstrace_stats` | trace*, run, top | region and role statistics, overlap, slowest intervals |
+| `marstrace_compare` | before*, after*, run, after_run | two trace results compared by region and role |
 
 Every argument, limit and charge is in [protocol.md](protocol.md) and in
 `marstrace guide remote`.
 
 ## After the fetch
 
-`marstrace_fetch` writes `marstrace-results/<job>/marstrace.json`. Run the CLI on it from
-the agent's shell:
+`marstrace_fetch` writes `marstrace-results/<job>/marstrace.json`. Read it with
+`marstrace_timeline`, `marstrace_bubbles`, `marstrace_stats` and `marstrace_compare`: they
+answer the same JSON as the CLI's `--json`, so a client without a shell (Claude Desktop)
+reads traces too. From a shell, the CLI does the same:
 
 ```bash
 marstrace timeline marstrace-results/<job>/marstrace.json --by role

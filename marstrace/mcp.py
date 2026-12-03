@@ -6,6 +6,7 @@ import json
 import os
 from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, TextIO
 from marstrace.analysis import DeliveredAnalysis
 from marstrace.binary import DslCache, KernelBinary
@@ -13,6 +14,12 @@ from marstrace.error import MarsTraceError, ServiceError, ToolArgumentError
 from marstrace.guide import AgentGuide
 from marstrace.job import JobManifest
 from marstrace.optimization import DeliveredOptimization
+from marstrace.trace.bubbles import BubbleFinder
+from marstrace.trace.command import TraceCommands
+from marstrace.trace.compare import TraceComparison
+from marstrace.trace.model import TraceRun
+from marstrace.trace.stats import TraceStats
+from marstrace.trace.timeline import TimelineView
 from marstrace.viewer.cli.show import ShowCommand
 from marstrace.workflow import MarsTraceWorkflow, QuotedJob
 
@@ -129,7 +136,8 @@ class McpServer:
         "the token rates and the cost at the bounds and "
         "get their yes, submit with accept_cost_at_bounds_usd, wait, fetch. Then check quality and "
         "reason_codes in result-manifest.json before any number, and read marstrace.json with "
-        "marstrace_show, never with a JSON parser of your own."
+        "marstrace_timeline, marstrace_bubbles, marstrace_stats, marstrace_compare and marstrace_show, "
+        "never with a JSON parser of your own."
     )
     # JSON-RPC error codes
     PARSE_ERROR = -32700
@@ -662,7 +670,138 @@ class McpServer:
                 ),
                 handler=self._show,
             ),
+            *McpServer._trace_tools(),
         ]
+
+    @staticmethod
+    def _trace_tools() -> list[McpTool]:
+        """The tools that read a fetched trace result, as the marstrace timeline, bubbles, stats and
+        compare commands do; each answers the JSON those commands print with --json."""
+        map_trace = {"type": "string", "description": "a fetched marstrace.json, or a trace report .json"}
+        map_run = {"type": "integer", "description": "which run of the file, from 0 (default 0)"}
+        return [
+            McpTool(
+                name="marstrace_timeline",
+                description="One CTA of a trace result as lanes per warp (or per role) with every "
+                "interval in the window: region, kind (work, wait, period), iteration, start and "
+                "duration in us from the kernel start (cycles on an SM clock). With svg true it also "
+                "answers the timeline drawn as an SVG image, and with svg_path it writes the image "
+                "there. marstrace_guide topic timeline says how to read it.",
+                map_input_schema=McpServer._schema(
+                    map_property={
+                        "trace": map_trace,
+                        "run": map_run,
+                        "block": {"type": "integer", "description": "the CTA; default the one with the most intervals"},
+                        "by": {"type": "string", "enum": [TimelineView.BY_WARP, TimelineView.BY_ROLE], "description": "a lane per warp (default) or per role"},
+                        "from": {"type": "number", "description": "window start, us from the kernel start"},
+                        "to": {"type": "number", "description": "window end, us from the kernel start"},
+                        "svg": {"type": "boolean", "description": "also answer the SVG image as text"},
+                        "svg_path": {"type": "string", "description": "write the SVG image to this file"},
+                        "zoom": {"type": "string", "description": "with an image: FROM:TO in us, drawn again below, enlarged"},
+                        "title": {"type": "string", "description": "the image's title"},
+                    },
+                    list_required=["trace"],
+                ),
+                handler=McpServer._timeline,
+            ),
+            McpTool(
+                name="marstrace_bubbles",
+                description="Where the warps of a trace result wait (inside a wait region) or have gaps "
+                "(no region open): by role with the bubble share, by location (between which regions), "
+                "by iteration, and the longest single bubbles. marstrace_guide topic bubbles says how "
+                "to judge the bottleneck from it.",
+                map_input_schema=McpServer._schema(
+                    map_property={
+                        "trace": map_trace,
+                        "run": map_run,
+                        "top": {"type": "integer", "description": f"longest bubbles to list (default {BubbleFinder.TOP_DEFAULT})"},
+                        "min": {"type": "number", "description": "ignore bubbles shorter than this, in us"},
+                    },
+                    list_required=["trace"],
+                ),
+                handler=McpServer._bubbles,
+            ),
+            McpTool(
+                name="marstrace_stats",
+                description="Statistics of a trace result: each region's duration distribution and "
+                "share, each role's iteration time and work/wait/gap share, how much the roles overlap, "
+                "and the slowest intervals. marstrace_guide topic stats says how to read it.",
+                map_input_schema=McpServer._schema(
+                    map_property={
+                        "trace": map_trace,
+                        "run": map_run,
+                        "top": {"type": "integer", "description": f"slowest intervals to list (default {TraceStats.TOP_DEFAULT})"},
+                    },
+                    list_required=["trace"],
+                ),
+                handler=McpServer._stats,
+            ),
+            McpTool(
+                name="marstrace_compare",
+                description="Compare two trace results, such as before and after a change: span change, "
+                "each region's p50 and total before and after, each role's iteration time and bubble "
+                "share, and the overlap of roles. Regions and roles match by name.",
+                map_input_schema=McpServer._schema(
+                    map_property={
+                        "before": {"type": "string", "description": "the reference trace result"},
+                        "after": {"type": "string", "description": "the trace result compared with it"},
+                        "run": {"type": "integer", "description": "which run of the first file (default 0)"},
+                        "after_run": {"type": "integer", "description": "which run of the second file (default: run)"},
+                    },
+                    list_required=["before", "after"],
+                ),
+                handler=McpServer._compare,
+            ),
+        ]
+
+    @staticmethod
+    def _timeline(map_arguments: dict[str, Any]) -> dict[str, Any]:
+        """A CTA's lanes and intervals, and its image when asked."""
+        view = TimelineView.build(
+            run=TraceRun.load(map_arguments["trace"], map_arguments.get("run", 0)),
+            block=map_arguments.get("block"),
+            by=map_arguments.get("by", TimelineView.BY_WARP),
+            window_from=map_arguments.get("from"),
+            window_to=map_arguments.get("to"),
+        )
+        answer = view.to_json()
+        if map_arguments.get("svg") or map_arguments.get("svg_path"):
+            svg = view.render_svg(
+                title=map_arguments.get("title"),
+                zoom=TraceCommands.parse_zoom(map_arguments.get("zoom")),
+            )
+            if map_arguments.get("svg_path"):
+                Path(map_arguments["svg_path"]).write_text(svg)
+                answer["svg_path"] = map_arguments["svg_path"]
+            if map_arguments.get("svg"):
+                answer["svg"] = svg
+        return answer
+
+    @staticmethod
+    def _bubbles(map_arguments: dict[str, Any]) -> dict[str, Any]:
+        """The bubble report of a trace result."""
+        return BubbleFinder.report(
+            run=TraceRun.load(map_arguments["trace"], map_arguments.get("run", 0)),
+            top=map_arguments.get("top", BubbleFinder.TOP_DEFAULT),
+            min_duration=float(map_arguments.get("min", 0.0)),
+        )
+
+    @staticmethod
+    def _stats(map_arguments: dict[str, Any]) -> dict[str, Any]:
+        """The statistics of a trace result."""
+        return TraceStats.report(
+            run=TraceRun.load(map_arguments["trace"], map_arguments.get("run", 0)),
+            top=map_arguments.get("top", TraceStats.TOP_DEFAULT),
+        )
+
+    @staticmethod
+    def _compare(map_arguments: dict[str, Any]) -> dict[str, Any]:
+        """Two trace results compared."""
+        run_index = map_arguments.get("run", 0)
+        return TraceComparison.report(
+            before=TraceRun.load(map_arguments["before"], run_index),
+            after=TraceRun.load(map_arguments["after"], map_arguments.get("after_run", run_index)),
+        )
 
     def _cubin_show(self, map_arguments: dict[str, Any]) -> dict[str, Any]:
         """A cubin's target, digest and kernels."""

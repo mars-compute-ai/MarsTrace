@@ -19,6 +19,8 @@ marstrace bubbles <result> --top 20 --min 0.5                       # 20 rows pe
 marstrace bubbles <result> --json                                   # the same, plus every iteration
 ```
 
+Over MCP: `marstrace_bubbles` (`trace`, `top`, `min`) answers the same JSON.
+
 ## Reading it, top to bottom
 
 ```

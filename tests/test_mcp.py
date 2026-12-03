@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 from typing import Any
-from fake_service import ADD_CREDIT_URL, API_KEY, EXAMPLE_DIRECTORY, FakeServer, agent_job
+from fake_service import ADD_CREDIT_URL, API_KEY, EXAMPLE_DIRECTORY, FIXTURE_DIRECTORY, FakeServer, agent_job
 from marstrace.viewer.common.trace.format.panel import SelectionToken
 
 REPOSITORY = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -89,6 +89,7 @@ class McpStdioTest(unittest.TestCase):
                 "marstrace_cubin_show",
                 "marstrace_estimate", "marstrace_submit", "marstrace_jobs", "marstrace_job", "marstrace_wait",
                 "marstrace_cancel", "marstrace_result", "marstrace_fetch", "marstrace_show",
+                "marstrace_timeline", "marstrace_bubbles", "marstrace_stats", "marstrace_compare",
             ],
         )
         for tool in list_tool:
@@ -111,6 +112,39 @@ class McpStdioTest(unittest.TestCase):
         read = self.call("marstrace_guide", topic="read")["content"][0]["text"]
         self.assertIn("Gate the trace first", read)
         self.assertEqual(self.send("tools/call", {"name": "marstrace_guide", "arguments": {}})["error"]["code"], -32602)
+
+    def test_the_trace_tools_answer_what_the_commands_print_with_json(self) -> None:
+        self.initialize()
+        trace_directory = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "examples", "traces")
+        tiles = os.path.join(trace_directory, "fa4-b300.json")
+        other = os.path.join(trace_directory, "fa4-b300-other-ctas.json")
+        waits = os.path.join(FIXTURE_DIRECTORY, "fa4-b300-correction-waits.json")
+        stats = json.loads(self.call("marstrace_stats", trace=tiles, top=2)["content"][0]["text"])
+        self.assertEqual(stats["regions"][0]["region"], "softmax: one tile")
+        self.assertEqual(len(stats["slowest"]), 2)
+        bubbles = json.loads(self.call("marstrace_bubbles", trace=waits, min=1)["content"][0]["text"])
+        self.assertEqual(bubbles["by_role"][0]["role"], "Correction Warp")
+        self.assertTrue(all(bubble["duration"] >= 1 for bubble in bubbles["longest"]))
+        compare = json.loads(self.call("marstrace_compare", before=tiles, after=other)["content"][0]["text"])
+        self.assertEqual(len(compare["regions"]), 5)
+        timeline = json.loads(
+            self.call("marstrace_timeline", trace=tiles, block=88, by="role", **{"from": 53, "to": 62})["content"][0]["text"]
+        )
+        self.assertEqual(timeline["window"], [53.0, 62.0])
+        self.assertEqual(len(timeline["lanes"]), 5)
+        self.assertNotIn("svg", timeline)
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "trace.svg")
+            drawn = json.loads(
+                self.call("marstrace_timeline", trace=tiles, block=88, svg=True, svg_path=path, zoom="53:62")["content"][0]["text"]
+            )
+            self.assertTrue(drawn["svg"].startswith("<svg"))
+            self.assertIn("zoom: 53.0 to 62.0", drawn["svg"])
+            with open(path, encoding="utf-8") as svg_file:
+                self.assertEqual(svg_file.read(), drawn["svg"])
+        missing = self.call("marstrace_stats", trace="no-such-file.json")
+        self.assertTrue(missing["isError"])
+        self.assertIn("no such file", missing["content"][0]["text"])
 
     def test_show_with_a_selection_and_json_answers_the_json_alone(self) -> None:
         self.initialize()

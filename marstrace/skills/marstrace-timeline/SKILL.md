@@ -21,6 +21,9 @@ marstrace timeline $R --png trace.png         # PNG, when cairosvg is installed
 marstrace timeline $R --json                  # every interval of the lanes, for computing
 ```
 
+Over MCP: `marstrace_timeline` (`trace`, `block`, `by`, `from`, `to`; `svg: true` adds the
+image, `svg_path` writes it, `zoom: "53:62"`) answers the same JSON.
+
 `--from`/`--to`/`--zoom` count microseconds from the kernel's first record (cycles on an SM
 clock). `--run N` picks another run of the file.
 
