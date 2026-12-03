@@ -108,7 +108,7 @@ class McpServer:
         "2025-11-25",
     )
     SERVER_NAME = "marstrace"
-    SERVER_VERSION = "0.3.2"
+    SERVER_VERSION = "0.3.3"
     INSTRUCTIONS = (
         "Trace the timeline inside a CUDA kernel on a cloud GPU with MarsTrace. Before the first job, "
         "read marstrace_guide with topic submit, and after fetching a trace, topics timeline, bubbles "
