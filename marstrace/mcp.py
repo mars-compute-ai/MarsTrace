@@ -12,7 +12,8 @@ from marstrace.analysis import DeliveredAnalysis
 from marstrace.binary import DslCache, KernelBinary
 from marstrace.error import MarsTraceError, ServiceError, ToolArgumentError
 from marstrace.guide import AgentGuide
-from marstrace.job import JobManifest
+from marstrace.client import Credentials
+from marstrace.job import JobManifest, PublishedHardware
 from marstrace.optimization import DeliveredOptimization
 from marstrace.trace.bubbles import BubbleFinder
 from marstrace.trace.command import TraceCommands
@@ -467,12 +468,13 @@ class McpServer:
                 name="marstrace_hardware",
                 description="List the hardware a job can run on: id, GPU, architecture, availability "
                 "and the CUDA versions a job can choose with the default one; the service's agent token "
-                "rates, the same on every hardware; and the agent model with its default and maximum limits.",
+                "rates, the same on every hardware; and the agent model with its default and maximum limits. "
+                "Without a key it answers the published list (published: true) and where the rates are published.",
                 map_input_schema=McpServer._schema(
                     map_property={},
                     list_required=[],
                 ),
-                handler=lambda map_arguments: self._workflow().hardware(),
+                handler=lambda map_arguments: self._hardware(),
             ),
             McpTool(
                 name="marstrace_credit",
@@ -496,6 +498,7 @@ class McpServer:
                         "dirs": {"type": "array", "items": {"type": "string"}},
                         "copy_to": {"type": "string", "description": "a job directory"},
                         "pick": {"type": "integer", "description": "the match to copy"},
+                        "copy_as": {"type": "string", "description": "the file name of the copy, such as k.cubin"},
                     },
                     list_required=["pattern"],
                 ),
@@ -504,6 +507,7 @@ class McpServer:
                     list_directory=map_arguments.get("dirs", []),
                     copy_to=map_arguments.get("copy_to"),
                     pick=map_arguments.get("pick", 0),
+                    copy_as=map_arguments.get("copy_as"),
                 ),
             ),
             McpTool(
@@ -514,6 +518,25 @@ class McpServer:
                     list_required=["binary"],
                 ),
                 handler=self._cubin_show,
+            ),
+            McpTool(
+                name="marstrace_check",
+                description="Check a job directory offline, without a key: marstrace.toml, every file it "
+                "names, the sizes, and each cubin's target against the hardware (sm_90a for h200, sm_100a "
+                "for b200, sm_103a for b300). Run it before marstrace_estimate.",
+                map_input_schema=McpServer._schema(
+                    map_property={
+                        "directory": map_directory,
+                        "hardware": map_hardware,
+                        "cuda_version": map_cuda_version,
+                    },
+                    list_required=["directory"],
+                ),
+                handler=lambda map_arguments: JobManifest.check_offline(
+                    directory=map_arguments["directory"],
+                    hardware=map_arguments.get("hardware"),
+                    cuda_version=map_arguments.get("cuda_version"),
+                ),
             ),
             McpTool(
                 name="marstrace_estimate",
@@ -802,6 +825,15 @@ class McpServer:
             before=TraceRun.load(map_arguments["before"], run_index),
             after=TraceRun.load(map_arguments["after"], map_arguments.get("after_run", run_index)),
         )
+
+    def _hardware(self) -> dict[str, Any]:
+        """The service's hardware list, or the published one when no key is set."""
+        try:
+            return self._workflow().hardware()
+        except ServiceError as err:
+            if err.code != Credentials.CODE_KEY_MISSING:
+                raise
+            return {**PublishedHardware.answer(), "setup": AgentGuide.SETUP_STEPS}
 
     def _cubin_show(self, map_arguments: dict[str, Any]) -> dict[str, Any]:
         """A cubin's target, digest and kernels."""

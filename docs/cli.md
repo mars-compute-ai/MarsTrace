@@ -59,7 +59,7 @@ Time a warp does not work, summed four ways. A **wait** is time inside a wait re
 | `--min T` | ignore bubbles shorter than T µs |
 
 ```
-$ marstrace bubbles tests/fixtures/fa4-b300-correction-waits.json --top 3
+$ marstrace bubbles examples/traces/fa4-b300-correction-waits.json --top 3
 Bubbles by role (gap: no work or wait region open; wait: inside a wait region)
 | role            | rows | row time us |  gap us | wait us | bubble % | per row us |
 | Correction Warp |    8 |      2436.8 | 110.336 |   79.68 |      7.8 |     23.752 |
@@ -93,7 +93,8 @@ Slowest 3 intervals
 | epilogue: one tile O store | Epilogue Warp | block 0 warp 13 |         0 |   0.0 |      84.576 |
 ```
 
-- **Regions**: durations per region; `share %` is the region's part of all interval time.
+- **Regions**: durations per region; `share %` is the region's part of all interval time,
+  summed over rows, so a role with more warps weighs more. Compare durations with `p50`.
 - **Roles**: the iteration time (between starts of the role's period region, else its most
   frequent region) and how the role's measured time splits into work, wait and gap.
 - **Overlap**: how much of a CTA's working time has two or more roles working at once.

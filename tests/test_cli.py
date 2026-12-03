@@ -416,7 +416,7 @@ class CommandLineTest(unittest.TestCase):
     def test_cubin_show(self) -> None:
         status, output, _ = self.run_cli("cubin", "show", os.path.join(self.directory, "matmul.cubin"))
         self.assertEqual(status, 0)
-        self.assertIn("cubin, sm_90", output)
+        self.assertIn("cubin, sm_90a,", output)
         self.assertIn("square_matrix_mul", output)
 
     def test_missing_key_is_reported(self) -> None:

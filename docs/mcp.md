@@ -39,10 +39,11 @@ timeline, bubbles and stats on the fetched file.
 | Tool | Arguments (* required) | What it does |
 | --- | --- | --- |
 | `marstrace_guide` | topic* | the skills: `submit`, `timeline`, `bubbles`, `stats`; full references `remote`, `read` |
-| `marstrace_hardware` | | GPUs a job can use, CUDA versions, token rates, agent limits |
+| `marstrace_hardware` | | GPUs a job can use, CUDA versions, token rates, agent limits; without a key, the published list |
 | `marstrace_credit` | | balance, what running jobs hold, the minimum a job needs |
-| `marstrace_cubin_find` | pattern*, dirs, copy_to, pick | find a kernel's cubin in Triton, torch.compile, TileLang or given directories, and copy it into a job |
+| `marstrace_cubin_find` | pattern*, dirs, copy_to, pick, copy_as | find a kernel's cubin in Triton, torch.compile, TileLang or given directories, and copy it into a job |
 | `marstrace_cubin_show` | binary* | a cubin's target and kernels |
+| `marstrace_check` | directory*, hardware, cuda_version | check a job directory offline, without a key: manifest, files, sizes, cubin targets |
 | `marstrace_estimate` | directory*, hardware, cuda_version, mode, optimize | upload the job and price it; holds nothing |
 | `marstrace_submit` | directory*, accept_cost_at_bounds_usd*, hardware, cuda_version, mode, optimize, idempotency_key | price again and submit; refuses a cost above the one the user accepted |
 | `marstrace_jobs` | limit, cursor | the account's jobs, newest first |

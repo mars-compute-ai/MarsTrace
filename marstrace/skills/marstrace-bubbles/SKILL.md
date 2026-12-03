@@ -23,14 +23,20 @@ Over MCP: `marstrace_bubbles` (`trace`, `top`, `min`) answers the same JSON.
 
 ## Reading it, top to bottom
 
+On `examples/traces/fa4-b300-correction-waits.json` (the correction warps of FA4 on a B300):
+
 ```
 | role            | rows | row time us |  gap us | wait us | bubble % | per row us |
 | Correction Warp |    8 |      2436.8 | 110.336 |   79.68 |      7.8 |     23.752 |
 
-| role            | kind | after                  | before                          | count | p50 us | total us | share % |
-| Correction Warp |  gap | correction O rescale   | correction wait for score stage |    56 |  1.952 |  110.336 |    58.1 |
-| Correction Warp | wait | correction O rescale   | correction wait for score stage |    56 |  1.248 |   69.504 |    36.6 |
+| role            | kind | after                | before                          | count | p50 us | total us | share % |
+| Correction Warp |  gap | correction O rescale | correction wait for score stage |    56 |  1.952 |  110.336 |    58.1 |
+| Correction Warp | wait | correction O rescale | correction wait for score stage |    56 |  1.248 |   69.504 |    36.6 |
 ```
+
+Each KV block, the correction warps wait about 1.2 us for the score stage and have a 2 us gap
+before that wait: 7.8% of their time. A role traced only by its wait regions reads 100%: its
+work is the gaps between them.
 
 1. **By role, `bubble %`**: the share of a role's measured time that is gap or wait. A few
    percent is a busy role; tens of percent is a role that stalls. Compare roles: the one

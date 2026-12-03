@@ -18,6 +18,8 @@ class KernelBinary:
     Args:
         path: the file
         sm: the SM version the cubin targets, e.g. 90
+        suffix: ``a`` or ``f`` when the cubin was built for the architecture-specific or family
+            target (``sm_90a``, ``sm_100f``), as its compiler note records; empty otherwise
         sha256: the digest of the file's bytes, which identifies the cubin
         list_kernel: the kernel entry points the cubin defines
     """
@@ -38,11 +40,14 @@ class KernelBinary:
     PTX_TARGET_PATTERN = re.compile(rb"^\s*\.target\s+sm_", re.MULTILINE)
     # the leading bytes searched for a PTX ``.target`` line
     PTX_PROBE_BYTES = 4096
+    # the compiler's command line, kept in the cubin's tool note: ``-arch sm_100a``
+    ARCH_OPTION_PATTERN = re.compile(rb"-arch[ =]sm_(\d+)([af]?)\b")
 
     path: str
     sm: int
     sha256: str
     list_kernel: list[str] = field(default_factory=list)
+    suffix: str = ""
 
     @classmethod
     def load(cls, path: str) -> "KernelBinary":
@@ -102,11 +107,17 @@ class KernelBinary:
             sm = (flags >> KernelBinary.BITS_PER_BYTE) & KernelBinary.BYTE_MASK
         else:
             sm = flags & KernelBinary.BYTE_MASK
+        suffix = ""
+        for match in KernelBinary.ARCH_OPTION_PATTERN.finditer(data):
+            if int(match.group(1)) == sm:
+                suffix = match.group(2).decode()
+                break
         return cls(
             path=path,
             sm=sm,
             sha256=hashlib.sha256(data).hexdigest(),
             list_kernel=list_kernel,
+            suffix=suffix,
         )
 
     @staticmethod
@@ -156,9 +167,9 @@ class KernelBinary:
         """The cubin's target as the hardware architectures name it.
 
         Returns:
-            e.g. ``sm_90``
+            e.g. ``sm_90a``, or ``sm_90`` when the cubin does not record an ``a`` or ``f`` target
         """
-        return f"sm_{self.sm}"
+        return f"sm_{self.sm}{self.suffix}"
 
     def runs_on(self, architecture: str) -> bool:
         """Whether the cubin loads on a GPU of an architecture: a cubin runs on its own SM only.
@@ -285,6 +296,7 @@ class DslCache:
         list_directory: list[str],
         copy_to: str | None,
         pick: int,
+        copy_as: str | None = None,
     ) -> dict[str, Any]:
         """Search the compiler caches and some directories for kernels, and copy one into a job.
 
@@ -293,6 +305,7 @@ class DslCache:
             list_directory: more directories of cubins to search
             copy_to: a job directory to copy the picked cubin into, or None
             pick: the position of the match to copy
+            copy_as: the copy's file name, or None to keep the cache's (often a long mangled name)
 
         Returns:
             ``kernels`` found, newest first, and ``copied_to``, the copy's path or None
@@ -328,7 +341,7 @@ class DslCache:
             )
             copied_to = os.path.join(
                 copy_to,
-                os.path.basename(list_found[pick].binary.path),
+                copy_as or os.path.basename(list_found[pick].binary.path),
             )
             shutil.copyfile(
                 src=list_found[pick].binary.path,

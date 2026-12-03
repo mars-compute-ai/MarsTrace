@@ -27,7 +27,8 @@ Overlap: in 99.9% of a block's working time two or more roles work at once (4 bl
 ```
 
 - **Regions**: each region's interval count and duration percentiles. `share %` is its part
-  of all recorded interval time, so the top rows are where time goes. A p95 far above p50
+  of all recorded interval time, summed over rows: a role with 32 warps (softmax) outweighs one
+  with 4 (MMA) at the same duration. Compare durations with `p50`, not with `share %`. A p95 far above p50
   means uneven iterations (variable tile sizes, a slow path): find them in **Slowest**.
 - **Roles**: the iteration time is the time between starts of the role's iteration region
   (its period region, else its most frequent one). `work/wait/gap %` split the role's

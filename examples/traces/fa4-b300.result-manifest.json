@@ -1,0 +1,17 @@
+{
+  "quality": "usable",
+  "reason_codes": [],
+  "file": {
+    "name": "marstrace.json",
+    "size_bytes": 4432095,
+    "sha256": "8cd8defea1f32fe1ee41d2df0742982cc7b7f4be41fb107d1e1a5d438bf0b4aa"
+  },
+  "device": {
+    "gpu_name": "B300",
+    "compute_capability": "103a",
+    "cuda_driver_version": "13.0",
+    "cuda_toolkit_version": "13.0"
+  },
+  "clock_type": "gpu",
+  "granularity": "warp"
+}
