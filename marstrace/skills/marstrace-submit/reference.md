@@ -1,15 +1,10 @@
----
-name: marstrace-remote
-description: Trace the timeline inside one CUDA kernel on an H200, B200 or B300 with MarsTrace, without a local GPU. Gather the kernel's cubins (from nvcc, Triton, torch.compile, TileLang or CuTeDSL output), and optionally its source, a launch description, input data and a driver script, into a workspace that an agent on the GPU host traces within the caps you set. Then estimate the cost, submit, fetch marstrace.json and read it; or, in the thinking modes, have the agent optimize the kernel against your run and verify commands and fetch the patch and reports. A job starts once the workspace's balance reaches a minimum and is charged the agent tokens it actually used, failed attempts included, or nothing when its trace is unusable or it fails without a result. Works through the `marstrace` CLI or its stdio MCP server (`marstrace mcp`). Use when the user wants per-phase durations, pipeline bubbles or warp-role scheduling inside a kernel.
----
-
-# Tracing a kernel with MarsTrace
+# Tracing a kernel with MarsTrace: the full reference
 
 MarsTrace records when chosen parts of a compiled kernel execute. A job hands a workspace
 to an agent on the GPU host: the cubins, and optionally the source tree, a launch manifest,
 tensors and a driver script. The agent reads them, reproduces the launch, traces the
 kernel within the caps you set, and returns one `marstrace.json` that `marstrace show`
-reads in the terminal (skill `marstrace-read`).
+reads in the terminal (`marstrace guide read`).
 
 The flow: **settle the request, find the cubin, gather the workspace, set the caps,
 estimate, submit, fetch, show.**
@@ -40,7 +35,7 @@ browser and shell; the agent cannot do them:
 Then check the client and the account:
 
 ```bash
-pip install 'git+https://github.com/mars-compute-ai/MarsTrace@v0.3.2'   # the version the README installs
+pip install 'git+https://github.com/mars-compute-ai/MarsTrace@v0.3.3'   # the version the README installs
 marstrace hardware      # hardware ids, GPU, architecture, CUDA versions, token rates, agent model and limits
 marstrace credit        # available balance, the minimum a job needs to start, the page to add credit
 ```
@@ -54,8 +49,9 @@ Every command has an MCP tool of the server `marstrace` (`marstrace mcp`, regist
 `marstrace_jobs`, `marstrace_job`, `marstrace_wait`, `marstrace_cancel`,
 `marstrace_result`, `marstrace_fetch`, `marstrace_show`. They take local paths and move the
 files themselves. Use whichever is at hand; the steps below name both. `marstrace guide`
-(MCP: `marstrace_guide`) prints this guide and the reading guide, for an agent without the
-plugin.
+(MCP: `marstrace_guide`) prints this reference (topic `remote`), the reading reference (topic
+`read`) and the short skills (topics `submit`, `timeline`, `bubbles`, `stats`), for an agent
+without the plugin.
 
 ## 2. Settle the request
 
@@ -300,14 +296,14 @@ marstrace show marstrace-results/<job>/marstrace.json --optimization   # a think
 A thinking job's fetch also writes `optimized.patch`, the reports and each iteration's files
 to `marstrace-results/<job>/optimization/`, and prints the speedup per configuration.
 `marstrace_fetch` answers them as `optimization`, `optimization_text` and
-`optimization_files`. Skill `marstrace-read`, section 2b, says how to read them.
+`optimization_files`. The reading reference (`marstrace guide read`), section 2b, says how to read them.
 
 The user can also watch the job and read its trace in the console, at
 https://console.marscompute.ai/tenant/trace/jobs; a region marked there and copied with a
-right click is a `marstrace show --select` command (skill `marstrace-read`, section 4).
+right click is a `marstrace show --select` command (`marstrace guide read`, section 4).
 
 The result is `marstrace.json` and its `result-manifest.json`. Gate the trace before
-reading conclusions from it (skill `marstrace-read`, section 2): the quality must be
+reading conclusions from it (`marstrace guide read`, section 2): the quality must be
 `usable`, or each reason code explained. A session that ends without a trace has
 `quality: "unusable"` and is not charged. Before submitting again, revisit the
 intent, the workspace and the caps with the user. Results can be fetched for 30 days
@@ -315,4 +311,6 @@ after the job ends.
 
 ## 7. Related skills
 
-- `marstrace-read`: read the trace report in the terminal, gate it, and find the bubbles.
+- `marstrace-submit`: the short version of this reference.
+- `marstrace-timeline`, `marstrace-bubbles`, `marstrace-stats`: read the result.
+- `marstrace guide read`: the full reading reference.

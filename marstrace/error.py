@@ -57,3 +57,7 @@ class ServiceError(MarsTraceError):
 
 class ToolArgumentError(MarsTraceError):
     """An MCP tool was called with arguments its input schema does not admit."""
+
+
+class TraceFileError(MarsTraceError):
+    """A trace result cannot be read: missing, not a MarsTrace report, or without the run asked for."""

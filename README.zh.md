@@ -1,31 +1,39 @@
 # MarsTrace
 
-在云端 GPU 上分析和优化 CUDA kernel，直接让你的 coding agent 来做，本地不需要 GPU。
+在云上的 H200、B200、B300 上，从你的编码 agent 里看清 CUDA kernel 内部每个 warp 在做什么。
 
 [English](README.md)
 
-## 1. 拿到 API key
+![FlashAttention-4 前向在 B300 上：一个 CTA 内各 warp 角色的时间线](docs/images/fa4-b300-timeline.svg)
 
-1. 在 [console.marscompute.ai/register](https://console.marscompute.ai/register) 注册账号。
+*一份真实的 MarsTrace 结果：FlashAttention-4 跑在 B300 上。每个 warp 角色依次处理 16 个 tile；放大的部分能看到各角色先后从 tile #0 交接到 #1，tile 之间留有小的空隙。图由 `marstrace timeline` 画出。*
 
-   ![注册](docs/images/signup.jpg)
+## 功能
 
-2. 在 **Overview** 页面充值。
+- **kernel 内部的 trace**：agent 提交 cubin 和一句需求，云上 GPU 那边的 agent 埋点、运行，返回每个 warp 的时间线。本地不需要 GPU。
+- **画出来**：`marstrace timeline` 在终端里画，也能导出 SVG/PNG。
+- **找 bubble**：`marstrace bubbles` 按角色、位置、迭代汇总空等和空隙。
+- **看数据**：`marstrace stats` 给出各段耗时分布、迭代时长、角色重叠比例；`marstrace compare` 对比两次 trace。
+- **为 agent 设计**：MCP server，每条命令都有 `--json`，配套 skills 教 agent 怎么用。
 
-   ![充值](docs/images/add-credit.jpg)
+## 快速开始
 
-3. 打开 **API keys** 页面 [console.marscompute.ai/tenant/api-keys](https://console.marscompute.ai/tenant/api-keys)，
-   在 **Models** 下选 **MarsTrace**，创建一个 key。key 以 `mt_live_` 开头，只显示一次，请自己保存好。
-   workspace 管理员可以在同一个表单里给它设一个总消费上限（lifetime spending limit）。
+1. 在 [console.marscompute.ai](https://console.marscompute.ai/register) 拿一个 MarsTrace key（`mt_live_...`，[步骤](docs/account.md)）。MarsTrace 目前是早期访问：workspace 开通后 job 才会运行。
+2. 安装并设置 key：
+   ```bash
+   pip install 'git+https://github.com/mars-compute-ai/MarsTrace@v0.3.3'
+   export MARSTRACE_API_KEY=mt_live_...
+   ```
+3. 接入 agent（见下），然后直接说，例如：*"在 B300 上 trace `src/attn.py` 里的 `flash_fwd`，seqlen 8192，告诉我每个 warp 角色在哪里等。"*
+4. 看结果：
+   ```bash
+   marstrace timeline marstrace-results/<job>/marstrace.json --by role
+   marstrace bubbles  marstrace-results/<job>/marstrace.json
+   ```
 
-   ![创建 key](docs/images/create-key.jpg)
+还没有 job？在本仓库的 clone 里运行 `marstrace stats examples/traces/fa4-b300.json`，读的就是上面那份样本。
 
-## 2. 接上你的 agent
-
-```bash
-pip install 'git+https://github.com/mars-compute-ai/MarsTrace@v0.3.2'
-export MARSTRACE_API_KEY=mt_live_...
-```
+## 接入 agent
 
 Claude Code：
 
@@ -34,41 +42,31 @@ claude plugin marketplace add mars-compute-ai/MarsTrace
 claude plugin install marstrace@marscompute
 ```
 
-其他 agent：把 `marstrace mcp` 配成 stdio MCP 服务，环境变量里带上 `MARSTRACE_API_KEY`（参考 [.mcp.json](.mcp.json)）。
+其他 MCP 客户端：
 
-## 3. 直接说
+```json
+{
+  "mcpServers": {
+    "marstrace": {"command": "marstrace", "args": ["mcp"], "env": {"MARSTRACE_API_KEY": "mt_live_..."}}
+  }
+}
+```
 
-直接用大白话吩咐 agent，比如：
+## CLI
 
-> 在 H200 上 trace `src/matmul.cu` 里的 `square_matrix_mul`，grid (16,16)、block (16,16)，告诉我时间都花在哪。
+```bash
+marstrace estimate my-job                  # 给一个 job 目录（cubin + marstrace.toml）报价
+marstrace submit my-job --wait             # 提交、等待、取回到 marstrace-results/<job>/
+marstrace timeline <result> --svg out.svg  # 画一个 CTA；--by role、--block、--from/--to、--zoom
+marstrace bubbles <result>                 # 按角色、位置、迭代列出空等和空隙
+marstrace stats <result>                   # 各段和各角色的统计、重叠、最慢的区间
+marstrace compare before.json after.json   # 两次 trace 之间变了什么
+```
 
-agent 会准备好 job，先给你看预估费用，再提交，最后把结果读给你听。
+## 文档
 
-## 模式
-
-MarsTrace 目前是早期访问：MarsCompute 为你的 workspace 开通之后，job 才会运行。申请开通请[提一个 issue](https://github.com/mars-compute-ai/MarsTrace/issues)。
-
-| 模式 | 得到什么 | 用时 |
-|---|---|---|
-| **只做 profile**（`fast`） | kernel 内部的时间线（按循环、阶段、warp 角色），加上时间花在哪的分析 | 几分钟 |
-| **Thinking 轻度**（`thinking-light`） | 先 profile，再由 agent 优化你的 kernel，交付 patch 和报告 | 约 1 小时 |
-| **Thinking 重度**（`thinking-heavy`） | 同上，预算更大，能做更深的改动 | 最长 5 小时 |
-
-Thinking 模式需要你的源码，以及构建、运行、校验正确性的命令。agent 只保留实测更快、而且仍然通过校验的改动。
-
-GPU：H200、B200 和 B300，CUDA 13.0。
-
-## 计费
-
-按 agent 用的 token 收费，GPU 时间不另收。提交前 `marstrace estimate` 会给出常见花费和强制上限。没有交付可用结果的 job 不收费。
-
-## 更多
-
-- [docs/protocol.md](docs/protocol.md)：所有选项，适合想直接用 `marstrace` 命令行的人
-- [examples/](examples/)：一个 profile 示例和一个优化示例，可以直接照抄
-- 你的代码跑在一台全新、不联网的 GPU 机器上，用完即删。上传的文件在 job 结束 24 小时后删除，结果在 30 天后删除。
-- 问题和 bug：[提 issue](https://github.com/mars-compute-ai/MarsTrace/issues)
+[CLI](docs/cli.md)、[MCP](docs/mcp.md)、[账户、模式和计费](docs/account.md)、[协议](docs/protocol.md)、[skills](marstrace/skills/)、[示例](examples/)。问题和 bug：[issues](https://github.com/mars-compute-ai/MarsTrace/issues)。
 
 ## 许可证
 
-以 [PolyForm Noncommercial 1.0.0](LICENSE) 公开源码（source-available，不是 OSI 意义上的开源）。MarsCompute 的客户还可以出于商业目的用它访问 MarsTrace（[详情](LICENSE-ADDITIONAL-PERMISSION)）。
+源码以 [PolyForm Noncommercial 1.0.0](LICENSE) 公开。MarsCompute 的客户还可以为访问 MarsTrace 而商用（[详情](LICENSE-ADDITIONAL-PERMISSION)）。

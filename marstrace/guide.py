@@ -9,16 +9,23 @@ class AgentGuide:
     through ``marstrace guide`` or the MCP tool ``marstrace_guide``.
     """
 
-    # topic -> the skill that covers it
+    # topic -> the skill and the file of it that covers the topic
     MAP_TOPIC_SKILL = {
-        "remote": "marstrace-remote",
-        "read": "marstrace-read",
+        "submit": ("marstrace-submit", "SKILL.md"),
+        "timeline": ("marstrace-timeline", "SKILL.md"),
+        "bubbles": ("marstrace-bubbles", "SKILL.md"),
+        "stats": ("marstrace-stats", "SKILL.md"),
+        "remote": ("marstrace-submit", "reference.md"),
+        "read": ("marstrace-timeline", "reference.md"),
     }
     MAP_TOPIC_SUMMARY = {
-        "remote": "set up an account and a key, gather a workspace, estimate, submit and fetch a job",
-        "read": "gate a fetched trace and read it with marstrace show",
+        "submit": "submit a kernel: GPU, cubin, marstrace.toml, record budget, estimate, fetch",
+        "timeline": "draw a trace as a timeline per warp or role, in the terminal or as SVG/PNG",
+        "bubbles": "find where warps wait or have gaps, by role, location and iteration",
+        "stats": "region and role statistics, overlap, and comparing two traces",
+        "remote": "set up an account and a key, gather a workspace, estimate, submit and fetch a job (full reference)",
+        "read": "gate a fetched trace and read it with marstrace show (full reference)",
     }
-    SKILL_FILE = "SKILL.md"
     FRONTMATTER_FENCE = "---"
 
     CONSOLE_URL = "https://console.marscompute.ai"
@@ -34,7 +41,7 @@ class AgentGuide:
         "It starts with mt_live_; the console's other API keys do not work here.\n"
         "5. The user sets it in the shell that starts the agent, e.g. "
         "export MARSTRACE_API_KEY=mt_live_..., then restarts the agent so the MCP server reads it.\n"
-        "Read the whole workflow with marstrace guide remote (MCP: marstrace_guide, topic remote)."
+        "Read the workflow with marstrace guide submit (MCP: marstrace_guide, topic submit)."
     )
 
     @classmethod
@@ -59,14 +66,15 @@ class AgentGuide:
         Raises:
             MarsTraceError: the topic is not one the package has a guide on
         """
-        skill = cls.MAP_TOPIC_SKILL.get(topic)
-        if skill is None:
+        found = cls.MAP_TOPIC_SKILL.get(topic)
+        if found is None:
             raise MarsTraceError(
                 f"no guide on {topic!r}; the topics are {', '.join(cls.topics())}"
             )
+        skill, file_name = found
         text = (
             resources.files("marstrace")
-            .joinpath("skills", skill, cls.SKILL_FILE)
+            .joinpath("skills", skill, file_name)
             .read_text(encoding="utf-8")
         )
         if text.startswith(cls.FRONTMATTER_FENCE):

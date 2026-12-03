@@ -1,9 +1,4 @@
----
-name: marstrace-read
-description: Read a MarsTrace trace report of a CUDA kernel in the terminal with `marstrace show` — the analysis the job delivered (findings with where they sit in the SASS, what the trace cannot tell, the grid's balance), the optimization a thinking job delivered (speedup per configuration, correctness, the patch and the reports), per-region statistics, per-thread timelines, pipeline bubbles, concurrency over time, outlier threads, the longest instances, and the region a selection token names. Use whenever there is a marstrace.json from a MarsTrace job to analyse, or its result-manifest.json to judge, or when the user pastes a selection token starting with mtrace/1.
----
-
-# Reading a MarsTrace report
+# Reading a MarsTrace report: the full reference
 
 A job's results land in `marstrace-results/<job>/` (`marstrace fetch`): `marstrace.json`
 (the trace report) and `result-manifest.json` (its quality and reason codes). Read the
@@ -188,4 +183,6 @@ about the wrong thing.
 
 ## 5. Related skills
 
-- `marstrace-remote`: prepare and submit the trace this report came from.
+- `marstrace-timeline`, `marstrace-bubbles`, `marstrace-stats`: the short skills, with the
+  `marstrace timeline`, `bubbles`, `stats` and `compare` commands.
+- `marstrace-submit`: prepare and submit the trace this report came from.

@@ -1,0 +1,234 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="628" viewBox="0 0 1200 628" font-family="Inter, Segoe UI, Helvetica Neue, Arial, sans-serif">
+<defs>
+</defs>
+<rect width="1200" height="628" rx="10" fill="#ffffff"/>
+<text x="24" y="36" font-size="19" font-weight="600" fill="#111827">FlashAttention-4 forward on B300: one CTA, by warp role</text>
+<text x="24" y="60" font-size="13" fill="#4B5563">block 88 of grid 32x16x4, 512x1x1 threads, 5 lanes; 596.9 µs shown</text>
+<line x1="354.4" y1="80.0" x2="354.4" y2="239.0" stroke="#E5E7EB" stroke-width="1"/>
+<text x="354.4" y="257.0" font-size="11" fill="#6B7280" text-anchor="middle">100</text>
+<line x1="518.9" y1="80.0" x2="518.9" y2="239.0" stroke="#E5E7EB" stroke-width="1"/>
+<text x="518.9" y="257.0" font-size="11" fill="#6B7280" text-anchor="middle">200</text>
+<line x1="683.4" y1="80.0" x2="683.4" y2="239.0" stroke="#E5E7EB" stroke-width="1"/>
+<text x="683.4" y="257.0" font-size="11" fill="#6B7280" text-anchor="middle">300</text>
+<line x1="847.9" y1="80.0" x2="847.9" y2="239.0" stroke="#E5E7EB" stroke-width="1"/>
+<text x="847.9" y="257.0" font-size="11" fill="#6B7280" text-anchor="middle">400</text>
+<line x1="1012.4" y1="80.0" x2="1012.4" y2="239.0" stroke="#E5E7EB" stroke-width="1"/>
+<text x="1012.4" y="257.0" font-size="11" fill="#6B7280" text-anchor="middle">500</text>
+<text x="1172.0" y="273.0" font-size="11" fill="#6B7280" text-anchor="end">time from kernel start (µs)</text>
+<text x="24" y="98.5" font-size="12.5" font-weight="600" fill="#3B6EA8">Softmax</text>
+<text x="180" y="98.5" font-size="11" fill="#6B7280" text-anchor="end">8 warps</text>
+<rect x="190" y="86.0" width="982" height="17" rx="2" fill="#F3F4F6"/>
+<rect x="190.37" y="87.0" width="92.39" height="15" fill="#3B6EA8" fill-opacity="1.00"><title>softmax: one tile #0: 56.16 us</title></rect>
+<text x="236.6" y="98.2" font-size="10" fill="#ffffff" text-anchor="middle">#0</text>
+<rect x="282.87" y="87.0" width="34.90" height="15" fill="#3B6EA8" fill-opacity="0.55"><title>softmax: one tile #1: 21.216 us</title></rect>
+<text x="300.3" y="98.2" font-size="10" fill="#ffffff" text-anchor="middle">#1</text>
+<rect x="317.82" y="87.0" width="83.39" height="15" fill="#3B6EA8" fill-opacity="1.00"><title>softmax: one tile #2: 50.688 us</title></rect>
+<text x="359.5" y="98.2" font-size="10" fill="#ffffff" text-anchor="middle">#2</text>
+<rect x="401.27" y="87.0" width="29.38" height="15" fill="#3B6EA8" fill-opacity="0.55"><title>softmax: one tile #3: 17.856 us</title></rect>
+<rect x="430.70" y="87.0" width="92.13" height="15" fill="#3B6EA8" fill-opacity="1.00"><title>softmax: one tile #4: 56.0 us</title></rect>
+<text x="476.8" y="98.2" font-size="10" fill="#ffffff" text-anchor="middle">#4</text>
+<rect x="522.88" y="87.0" width="33.11" height="15" fill="#3B6EA8" fill-opacity="0.55"><title>softmax: one tile #5: 20.128 us</title></rect>
+<rect x="556.05" y="87.0" width="90.45" height="15" fill="#3B6EA8" fill-opacity="1.00"><title>softmax: one tile #6: 54.976 us</title></rect>
+<text x="601.3" y="98.2" font-size="10" fill="#ffffff" text-anchor="middle">#6</text>
+<rect x="646.60" y="87.0" width="48.86" height="15" fill="#3B6EA8" fill-opacity="0.55"><title>softmax: one tile #7: 29.696 us</title></rect>
+<text x="671.0" y="98.2" font-size="10" fill="#ffffff" text-anchor="middle">#7</text>
+<rect x="695.50" y="87.0" width="77.76" height="15" fill="#3B6EA8" fill-opacity="1.00"><title>softmax: one tile #8: 47.264 us</title></rect>
+<text x="734.4" y="98.2" font-size="10" fill="#ffffff" text-anchor="middle">#8</text>
+<rect x="773.37" y="87.0" width="10.74" height="15" fill="#3B6EA8" fill-opacity="0.55"><title>softmax: one tile #9: 6.528 us</title></rect>
+<rect x="784.16" y="87.0" width="114.35" height="15" fill="#3B6EA8" fill-opacity="1.00"><title>softmax: one tile #10: 69.504 us</title></rect>
+<text x="841.3" y="98.2" font-size="10" fill="#ffffff" text-anchor="middle">#10</text>
+<rect x="898.56" y="87.0" width="41.33" height="15" fill="#3B6EA8" fill-opacity="0.55"><title>softmax: one tile #11: 25.12 us</title></rect>
+<text x="919.2" y="98.2" font-size="10" fill="#ffffff" text-anchor="middle">#11</text>
+<rect x="939.99" y="87.0" width="84.60" height="15" fill="#3B6EA8" fill-opacity="1.00"><title>softmax: one tile #12: 51.424 us</title></rect>
+<text x="982.3" y="98.2" font-size="10" fill="#ffffff" text-anchor="middle">#12</text>
+<rect x="1024.70" y="87.0" width="35.06" height="15" fill="#3B6EA8" fill-opacity="0.55"><title>softmax: one tile #13: 21.312 us</title></rect>
+<text x="1042.2" y="98.2" font-size="10" fill="#ffffff" text-anchor="middle">#13</text>
+<rect x="1059.81" y="87.0" width="91.55" height="15" fill="#3B6EA8" fill-opacity="1.00"><title>softmax: one tile #14: 55.648 us</title></rect>
+<text x="1105.6" y="98.2" font-size="10" fill="#ffffff" text-anchor="middle">#14</text>
+<rect x="1151.42" y="87.0" width="17.58" height="15" fill="#3B6EA8" fill-opacity="0.55"><title>softmax: one tile #15: 10.688 us</title></rect>
+<text x="24" y="131.5" font-size="12.5" font-weight="600" fill="#E07B26">MMA</text>
+<text x="180" y="131.5" font-size="11" fill="#6B7280" text-anchor="end">1 warp</text>
+<rect x="190" y="119.0" width="982" height="17" rx="2" fill="#F3F4F6"/>
+<rect x="191.00" y="120.0" width="93.02" height="15" fill="#E07B26" fill-opacity="1.00"><title>mma: one tile #0: 56.544 us</title></rect>
+<text x="237.5" y="131.2" font-size="10" fill="#ffffff" text-anchor="middle">#0</text>
+<rect x="284.13" y="120.0" width="34.69" height="15" fill="#E07B26" fill-opacity="0.55"><title>mma: one tile #1: 21.088 us</title></rect>
+<text x="301.5" y="131.2" font-size="10" fill="#ffffff" text-anchor="middle">#1</text>
+<rect x="318.98" y="120.0" width="83.50" height="15" fill="#E07B26" fill-opacity="1.00"><title>mma: one tile #2: 50.752 us</title></rect>
+<text x="360.7" y="131.2" font-size="10" fill="#ffffff" text-anchor="middle">#2</text>
+<rect x="402.58" y="120.0" width="29.17" height="15" fill="#E07B26" fill-opacity="0.55"><title>mma: one tile #3: 17.728 us</title></rect>
+<rect x="431.85" y="120.0" width="92.18" height="15" fill="#E07B26" fill-opacity="1.00"><title>mma: one tile #4: 56.032 us</title></rect>
+<text x="477.9" y="131.2" font-size="10" fill="#ffffff" text-anchor="middle">#4</text>
+<rect x="524.19" y="120.0" width="32.96" height="15" fill="#E07B26" fill-opacity="0.55"><title>mma: one tile #5: 20.032 us</title></rect>
+<rect x="557.31" y="120.0" width="90.39" height="15" fill="#E07B26" fill-opacity="1.00"><title>mma: one tile #6: 54.944 us</title></rect>
+<text x="602.5" y="131.2" font-size="10" fill="#ffffff" text-anchor="middle">#6</text>
+<rect x="647.81" y="120.0" width="48.80" height="15" fill="#E07B26" fill-opacity="0.55"><title>mma: one tile #7: 29.664 us</title></rect>
+<text x="672.2" y="131.2" font-size="10" fill="#ffffff" text-anchor="middle">#7</text>
+<rect x="696.77" y="120.0" width="77.49" height="15" fill="#E07B26" fill-opacity="1.00"><title>mma: one tile #8: 47.104 us</title></rect>
+<text x="735.5" y="131.2" font-size="10" fill="#ffffff" text-anchor="middle">#8</text>
+<rect x="774.31" y="120.0" width="10.85" height="15" fill="#E07B26" fill-opacity="0.55"><title>mma: one tile #9: 6.592 us</title></rect>
+<rect x="785.26" y="120.0" width="114.24" height="15" fill="#E07B26" fill-opacity="1.00"><title>mma: one tile #10: 69.44 us</title></rect>
+<text x="842.4" y="131.2" font-size="10" fill="#ffffff" text-anchor="middle">#10</text>
+<rect x="899.61" y="120.0" width="41.54" height="15" fill="#E07B26" fill-opacity="0.55"><title>mma: one tile #11: 25.248 us</title></rect>
+<text x="920.4" y="131.2" font-size="10" fill="#ffffff" text-anchor="middle">#11</text>
+<rect x="941.25" y="120.0" width="84.50" height="15" fill="#E07B26" fill-opacity="1.00"><title>mma: one tile #12: 51.36 us</title></rect>
+<text x="983.5" y="131.2" font-size="10" fill="#ffffff" text-anchor="middle">#12</text>
+<rect x="1025.91" y="120.0" width="34.90" height="15" fill="#E07B26" fill-opacity="0.55"><title>mma: one tile #13: 21.216 us</title></rect>
+<text x="1043.4" y="131.2" font-size="10" fill="#ffffff" text-anchor="middle">#13</text>
+<rect x="1060.92" y="120.0" width="91.66" height="15" fill="#E07B26" fill-opacity="1.00"><title>mma: one tile #14: 55.712 us</title></rect>
+<text x="1106.7" y="131.2" font-size="10" fill="#ffffff" text-anchor="middle">#14</text>
+<rect x="1152.68" y="120.0" width="17.22" height="15" fill="#E07B26" fill-opacity="0.55"><title>mma: one tile #15: 10.464 us</title></rect>
+<text x="24" y="164.5" font-size="12.5" font-weight="600" fill="#3E9651">Load</text>
+<text x="180" y="164.5" font-size="11" fill="#6B7280" text-anchor="end">1 warp</text>
+<rect x="190" y="152.0" width="982" height="17" rx="2" fill="#F3F4F6"/>
+<rect x="190.05" y="153.0" width="90.92" height="15" fill="#3E9651" fill-opacity="1.00"><title>load: one tile #0: 55.264 us</title></rect>
+<text x="235.5" y="164.2" font-size="10" fill="#ffffff" text-anchor="middle">#0</text>
+<rect x="281.08" y="153.0" width="34.48" height="15" fill="#3E9651" fill-opacity="0.55"><title>load: one tile #1: 20.96 us</title></rect>
+<text x="298.3" y="164.2" font-size="10" fill="#ffffff" text-anchor="middle">#1</text>
+<rect x="315.67" y="153.0" width="83.76" height="15" fill="#3E9651" fill-opacity="1.00"><title>load: one tile #2: 50.912 us</title></rect>
+<text x="357.5" y="164.2" font-size="10" fill="#ffffff" text-anchor="middle">#2</text>
+<rect x="399.53" y="153.0" width="29.38" height="15" fill="#3E9651" fill-opacity="0.55"><title>load: one tile #3: 17.856 us</title></rect>
+<rect x="429.01" y="153.0" width="92.08" height="15" fill="#3E9651" fill-opacity="1.00"><title>load: one tile #4: 55.968 us</title></rect>
+<text x="475.1" y="164.2" font-size="10" fill="#ffffff" text-anchor="middle">#4</text>
+<rect x="521.19" y="153.0" width="33.01" height="15" fill="#3E9651" fill-opacity="0.55"><title>load: one tile #5: 20.064 us</title></rect>
+<rect x="554.31" y="153.0" width="89.55" height="15" fill="#3E9651" fill-opacity="1.00"><title>load: one tile #6: 54.432 us</title></rect>
+<text x="599.1" y="164.2" font-size="10" fill="#ffffff" text-anchor="middle">#6</text>
+<rect x="643.96" y="153.0" width="49.70" height="15" fill="#3E9651" fill-opacity="0.55"><title>load: one tile #7: 30.208 us</title></rect>
+<text x="668.8" y="164.2" font-size="10" fill="#ffffff" text-anchor="middle">#7</text>
+<rect x="693.82" y="153.0" width="77.07" height="15" fill="#3E9651" fill-opacity="1.00"><title>load: one tile #8: 46.848 us</title></rect>
+<text x="732.4" y="164.2" font-size="10" fill="#ffffff" text-anchor="middle">#8</text>
+<rect x="771.00" y="153.0" width="11.32" height="15" fill="#3E9651" fill-opacity="0.55"><title>load: one tile #9: 6.88 us</title></rect>
+<rect x="782.42" y="153.0" width="113.98" height="15" fill="#3E9651" fill-opacity="1.00"><title>load: one tile #10: 69.28 us</title></rect>
+<text x="839.4" y="164.2" font-size="10" fill="#ffffff" text-anchor="middle">#10</text>
+<rect x="896.51" y="153.0" width="41.54" height="15" fill="#3E9651" fill-opacity="0.55"><title>load: one tile #11: 25.248 us</title></rect>
+<text x="917.3" y="164.2" font-size="10" fill="#ffffff" text-anchor="middle">#11</text>
+<rect x="938.20" y="153.0" width="84.08" height="15" fill="#3E9651" fill-opacity="1.00"><title>load: one tile #12: 51.104 us</title></rect>
+<text x="980.2" y="164.2" font-size="10" fill="#ffffff" text-anchor="middle">#12</text>
+<rect x="1022.38" y="153.0" width="35.59" height="15" fill="#3E9651" fill-opacity="0.55"><title>load: one tile #13: 21.632 us</title></rect>
+<text x="1040.2" y="164.2" font-size="10" fill="#ffffff" text-anchor="middle">#13</text>
+<rect x="1058.07" y="153.0" width="91.39" height="15" fill="#3E9651" fill-opacity="1.00"><title>load: one tile #14: 55.552 us</title></rect>
+<text x="1103.8" y="164.2" font-size="10" fill="#ffffff" text-anchor="middle">#14</text>
+<rect x="1149.57" y="153.0" width="17.74" height="15" fill="#3E9651" fill-opacity="0.55"><title>load: one tile #15: 10.784 us</title></rect>
+<text x="24" y="197.5" font-size="12.5" font-weight="600" fill="#8C5BA8">Correction</text>
+<text x="180" y="197.5" font-size="11" fill="#6B7280" text-anchor="end">4 warps</text>
+<rect x="190" y="185.0" width="982" height="17" rx="2" fill="#F3F4F6"/>
+<rect x="190.95" y="186.0" width="93.87" height="15" fill="#8C5BA8" fill-opacity="1.00"><title>correction: one tile #0: 57.056 us</title></rect>
+<text x="237.9" y="197.2" font-size="10" fill="#ffffff" text-anchor="middle">#0</text>
+<rect x="285.13" y="186.0" width="34.90" height="15" fill="#8C5BA8" fill-opacity="0.55"><title>correction: one tile #1: 21.216 us</title></rect>
+<text x="302.6" y="197.2" font-size="10" fill="#ffffff" text-anchor="middle">#1</text>
+<rect x="320.46" y="186.0" width="82.60" height="15" fill="#8C5BA8" fill-opacity="1.00"><title>correction: one tile #2: 50.208 us</title></rect>
+<text x="361.8" y="197.2" font-size="10" fill="#ffffff" text-anchor="middle">#2</text>
+<rect x="403.32" y="186.0" width="29.69" height="15" fill="#8C5BA8" fill-opacity="0.55"><title>correction: one tile #3: 18.048 us</title></rect>
+<rect x="433.38" y="186.0" width="91.18" height="15" fill="#8C5BA8" fill-opacity="1.00"><title>correction: one tile #4: 55.424 us</title></rect>
+<text x="479.0" y="197.2" font-size="10" fill="#ffffff" text-anchor="middle">#4</text>
+<rect x="524.88" y="186.0" width="33.01" height="15" fill="#8C5BA8" fill-opacity="0.55"><title>correction: one tile #5: 20.064 us</title></rect>
+<rect x="558.15" y="186.0" width="90.18" height="15" fill="#8C5BA8" fill-opacity="1.00"><title>correction: one tile #6: 54.816 us</title></rect>
+<text x="603.2" y="197.2" font-size="10" fill="#ffffff" text-anchor="middle">#6</text>
+<rect x="648.60" y="186.0" width="48.75" height="15" fill="#8C5BA8" fill-opacity="0.55"><title>correction: one tile #7: 29.632 us</title></rect>
+<text x="673.0" y="197.2" font-size="10" fill="#ffffff" text-anchor="middle">#7</text>
+<rect x="697.61" y="186.0" width="77.44" height="15" fill="#8C5BA8" fill-opacity="1.00"><title>correction: one tile #8: 47.072 us</title></rect>
+<text x="736.3" y="197.2" font-size="10" fill="#ffffff" text-anchor="middle">#8</text>
+<rect x="775.26" y="186.0" width="10.74" height="15" fill="#8C5BA8" fill-opacity="0.55"><title>correction: one tile #9: 6.528 us</title></rect>
+<rect x="786.32" y="186.0" width="114.08" height="15" fill="#8C5BA8" fill-opacity="1.00"><title>correction: one tile #10: 69.344 us</title></rect>
+<text x="843.4" y="197.2" font-size="10" fill="#ffffff" text-anchor="middle">#10</text>
+<rect x="900.66" y="186.0" width="41.27" height="15" fill="#8C5BA8" fill-opacity="0.55"><title>correction: one tile #11: 25.088 us</title></rect>
+<text x="921.3" y="197.2" font-size="10" fill="#ffffff" text-anchor="middle">#11</text>
+<rect x="942.25" y="186.0" width="84.18" height="15" fill="#8C5BA8" fill-opacity="1.00"><title>correction: one tile #12: 51.168 us</title></rect>
+<text x="984.3" y="197.2" font-size="10" fill="#ffffff" text-anchor="middle">#12</text>
+<rect x="1026.75" y="186.0" width="34.85" height="15" fill="#8C5BA8" fill-opacity="0.55"><title>correction: one tile #13: 21.184 us</title></rect>
+<text x="1044.2" y="197.2" font-size="10" fill="#ffffff" text-anchor="middle">#13</text>
+<rect x="1061.92" y="186.0" width="91.34" height="15" fill="#8C5BA8" fill-opacity="1.00"><title>correction: one tile #14: 55.52 us</title></rect>
+<text x="1107.6" y="197.2" font-size="10" fill="#ffffff" text-anchor="middle">#14</text>
+<rect x="1153.52" y="186.0" width="17.06" height="15" fill="#8C5BA8" fill-opacity="0.55"><title>correction: one tile #15: 10.368 us</title></rect>
+<text x="24" y="230.5" font-size="12.5" font-weight="600" fill="#C94A4A">Epilogue</text>
+<text x="180" y="230.5" font-size="11" fill="#6B7280" text-anchor="end">1 warp</text>
+<rect x="190" y="218.0" width="982" height="17" rx="2" fill="#F3F4F6"/>
+<rect x="190.00" y="219.0" width="97.03" height="15" fill="#C94A4A" fill-opacity="1.00"><title>epilogue: one tile O store #0: 58.976 us</title></rect>
+<text x="238.5" y="230.2" font-size="10" fill="#ffffff" text-anchor="middle">#0</text>
+<rect x="287.13" y="219.0" width="34.90" height="15" fill="#C94A4A" fill-opacity="0.55"><title>epilogue: one tile O store #1: 21.216 us</title></rect>
+<text x="304.6" y="230.2" font-size="10" fill="#ffffff" text-anchor="middle">#1</text>
+<rect x="322.14" y="219.0" width="83.50" height="15" fill="#C94A4A" fill-opacity="1.00"><title>epilogue: one tile O store #2: 50.752 us</title></rect>
+<text x="363.9" y="230.2" font-size="10" fill="#ffffff" text-anchor="middle">#2</text>
+<rect x="405.74" y="219.0" width="28.96" height="15" fill="#C94A4A" fill-opacity="0.55"><title>epilogue: one tile O store #3: 17.6 us</title></rect>
+<rect x="434.86" y="219.0" width="92.34" height="15" fill="#C94A4A" fill-opacity="1.00"><title>epilogue: one tile O store #4: 56.128 us</title></rect>
+<text x="481.0" y="230.2" font-size="10" fill="#ffffff" text-anchor="middle">#4</text>
+<rect x="527.30" y="219.0" width="33.11" height="15" fill="#C94A4A" fill-opacity="0.55"><title>epilogue: one tile O store #5: 20.128 us</title></rect>
+<rect x="560.52" y="219.0" width="90.39" height="15" fill="#C94A4A" fill-opacity="1.00"><title>epilogue: one tile O store #6: 54.944 us</title></rect>
+<text x="605.7" y="230.2" font-size="10" fill="#ffffff" text-anchor="middle">#6</text>
+<rect x="651.02" y="219.0" width="48.80" height="15" fill="#C94A4A" fill-opacity="0.55"><title>epilogue: one tile O store #7: 29.664 us</title></rect>
+<text x="675.4" y="230.2" font-size="10" fill="#ffffff" text-anchor="middle">#7</text>
+<rect x="699.98" y="219.0" width="77.18" height="15" fill="#C94A4A" fill-opacity="1.00"><title>epilogue: one tile O store #8: 46.912 us</title></rect>
+<text x="738.6" y="230.2" font-size="10" fill="#ffffff" text-anchor="middle">#8</text>
+<rect x="777.21" y="219.0" width="11.16" height="15" fill="#C94A4A" fill-opacity="0.55"><title>epilogue: one tile O store #9: 6.784 us</title></rect>
+<rect x="788.53" y="219.0" width="114.03" height="15" fill="#C94A4A" fill-opacity="1.00"><title>epilogue: one tile O store #10: 69.312 us</title></rect>
+<text x="845.5" y="230.2" font-size="10" fill="#ffffff" text-anchor="middle">#10</text>
+<rect x="902.66" y="219.0" width="41.91" height="15" fill="#C94A4A" fill-opacity="0.55"><title>epilogue: one tile O store #11: 25.472 us</title></rect>
+<text x="923.6" y="230.2" font-size="10" fill="#ffffff" text-anchor="middle">#11</text>
+<rect x="944.68" y="219.0" width="84.50" height="15" fill="#C94A4A" fill-opacity="1.00"><title>epilogue: one tile O store #12: 51.36 us</title></rect>
+<text x="986.9" y="230.2" font-size="10" fill="#ffffff" text-anchor="middle">#12</text>
+<rect x="1029.38" y="219.0" width="34.85" height="15" fill="#C94A4A" fill-opacity="0.55"><title>epilogue: one tile O store #13: 21.184 us</title></rect>
+<text x="1046.8" y="230.2" font-size="10" fill="#ffffff" text-anchor="middle">#13</text>
+<rect x="1064.34" y="219.0" width="91.50" height="15" fill="#C94A4A" fill-opacity="1.00"><title>epilogue: one tile O store #14: 55.616 us</title></rect>
+<text x="1110.1" y="230.2" font-size="10" fill="#ffffff" text-anchor="middle">#14</text>
+<rect x="1155.94" y="219.0" width="16.06" height="15" fill="#C94A4A" fill-opacity="0.55"><title>epilogue: one tile O store #15: 9.76 us</title></rect>
+<rect x="277.04" y="80.0" width="14.81" height="159.0" fill="#111827" fill-opacity="0.06" stroke="#111827" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="24" y="309.0" font-size="13" font-weight="600" fill="#4B5563">zoom: 53.0 to 62.0 µs</text>
+<line x1="299.1" y1="321.0" x2="299.1" y2="480.0" stroke="#E5E7EB" stroke-width="1"/>
+<text x="299.1" y="498.0" font-size="11" fill="#6B7280" text-anchor="middle">54</text>
+<line x1="517.3" y1="321.0" x2="517.3" y2="480.0" stroke="#E5E7EB" stroke-width="1"/>
+<text x="517.3" y="498.0" font-size="11" fill="#6B7280" text-anchor="middle">56</text>
+<line x1="735.6" y1="321.0" x2="735.6" y2="480.0" stroke="#E5E7EB" stroke-width="1"/>
+<text x="735.6" y="498.0" font-size="11" fill="#6B7280" text-anchor="middle">58</text>
+<line x1="953.8" y1="321.0" x2="953.8" y2="480.0" stroke="#E5E7EB" stroke-width="1"/>
+<text x="953.8" y="498.0" font-size="11" fill="#6B7280" text-anchor="middle">60</text>
+<line x1="1172.0" y1="321.0" x2="1172.0" y2="480.0" stroke="#E5E7EB" stroke-width="1"/>
+<text x="1172.0" y="498.0" font-size="11" fill="#6B7280" text-anchor="middle">62</text>
+<text x="1172.0" y="514.0" font-size="11" fill="#6B7280" text-anchor="end">time from kernel start (µs)</text>
+<text x="24" y="339.5" font-size="12.5" font-weight="600" fill="#3B6EA8">Softmax</text>
+<text x="180" y="339.5" font-size="11" fill="#6B7280" text-anchor="end">8 warps</text>
+<rect x="190" y="327.0" width="982" height="17" rx="2" fill="#F3F4F6"/>
+<rect x="190.00" y="328.0" width="379.71" height="15" fill="#3B6EA8" fill-opacity="1.00"><title>softmax: one tile #0: 56.16 us</title></rect>
+<text x="379.9" y="339.2" font-size="10" fill="#ffffff" text-anchor="middle">#0</text>
+<rect x="576.69" y="328.0" width="595.31" height="15" fill="#3B6EA8" fill-opacity="0.55"><title>softmax: one tile #1: 21.216 us</title></rect>
+<text x="874.3" y="339.2" font-size="10" fill="#ffffff" text-anchor="middle">#1</text>
+<text x="24" y="372.5" font-size="12.5" font-weight="600" fill="#E07B26">MMA</text>
+<text x="180" y="372.5" font-size="11" fill="#6B7280" text-anchor="end">1 warp</text>
+<rect x="190" y="360.0" width="982" height="17" rx="2" fill="#F3F4F6"/>
+<rect x="190.00" y="361.0" width="463.50" height="15" fill="#E07B26" fill-opacity="1.00"><title>mma: one tile #0: 56.544 us</title></rect>
+<text x="421.8" y="372.2" font-size="10" fill="#ffffff" text-anchor="middle">#0</text>
+<rect x="660.49" y="361.0" width="511.51" height="15" fill="#E07B26" fill-opacity="0.55"><title>mma: one tile #1: 21.088 us</title></rect>
+<text x="916.2" y="372.2" font-size="10" fill="#ffffff" text-anchor="middle">#1</text>
+<text x="24" y="405.5" font-size="12.5" font-weight="600" fill="#3E9651">Load</text>
+<text x="180" y="405.5" font-size="11" fill="#6B7280" text-anchor="end">1 warp</text>
+<rect x="190" y="393.0" width="982" height="17" rx="2" fill="#F3F4F6"/>
+<rect x="190.00" y="394.0" width="260.99" height="15" fill="#3E9651" fill-opacity="1.00"><title>load: one tile #0: 55.264 us</title></rect>
+<text x="320.5" y="405.2" font-size="10" fill="#ffffff" text-anchor="middle">#0</text>
+<rect x="457.98" y="394.0" width="714.02" height="15" fill="#3E9651" fill-opacity="0.55"><title>load: one tile #1: 20.96 us</title></rect>
+<text x="815.0" y="405.2" font-size="10" fill="#ffffff" text-anchor="middle">#1</text>
+<text x="24" y="438.5" font-size="12.5" font-weight="600" fill="#8C5BA8">Correction</text>
+<text x="180" y="438.5" font-size="11" fill="#6B7280" text-anchor="end">4 warps</text>
+<rect x="190" y="426.0" width="982" height="17" rx="2" fill="#F3F4F6"/>
+<rect x="190.00" y="427.0" width="515.88" height="15" fill="#8C5BA8" fill-opacity="1.00"><title>correction: one tile #0: 57.056 us</title></rect>
+<text x="447.9" y="438.2" font-size="10" fill="#ffffff" text-anchor="middle">#0</text>
+<rect x="726.83" y="427.0" width="445.17" height="15" fill="#8C5BA8" fill-opacity="0.55"><title>correction: one tile #1: 21.216 us</title></rect>
+<text x="949.4" y="438.2" font-size="10" fill="#ffffff" text-anchor="middle">#1</text>
+<text x="24" y="471.5" font-size="12.5" font-weight="600" fill="#C94A4A">Epilogue</text>
+<text x="180" y="471.5" font-size="11" fill="#6B7280" text-anchor="end">1 warp</text>
+<rect x="190" y="459.0" width="982" height="17" rx="2" fill="#F3F4F6"/>
+<rect x="190.00" y="460.0" width="662.52" height="15" fill="#C94A4A" fill-opacity="1.00"><title>epilogue: one tile O store #0: 58.976 us</title></rect>
+<text x="521.3" y="471.2" font-size="10" fill="#ffffff" text-anchor="middle">#0</text>
+<rect x="859.51" y="460.0" width="312.49" height="15" fill="#C94A4A" fill-opacity="0.55"><title>epilogue: one tile O store #1: 21.216 us</title></rect>
+<text x="1015.8" y="471.2" font-size="10" fill="#ffffff" text-anchor="middle">#1</text>
+<rect x="24.0" y="538.0" width="22" height="12" rx="2" fill="#3B6EA8" fill-opacity="1.0"/>
+<text x="54.0" y="548.5" font-size="12" fill="#374151">softmax: one tile  (Softmax)</text>
+<rect x="600.0" y="538.0" width="22" height="12" rx="2" fill="#E07B26" fill-opacity="1.0"/>
+<text x="630.0" y="548.5" font-size="12" fill="#374151">mma: one tile  (MMA)</text>
+<rect x="24.0" y="560.0" width="22" height="12" rx="2" fill="#3E9651" fill-opacity="1.0"/>
+<text x="54.0" y="570.5" font-size="12" fill="#374151">load: one tile  (Load)</text>
+<rect x="600.0" y="560.0" width="22" height="12" rx="2" fill="#8C5BA8" fill-opacity="1.0"/>
+<text x="630.0" y="570.5" font-size="12" fill="#374151">correction: one tile  (Correction)</text>
+<rect x="24.0" y="582.0" width="22" height="12" rx="2" fill="#C94A4A" fill-opacity="1.0"/>
+<text x="54.0" y="592.5" font-size="12" fill="#374151">epilogue: one tile O store  (Epilogue)</text>
+<rect x="600.0" y="582.0" width="22" height="12" rx="2" fill="#F3F4F6" fill-opacity="1.0" stroke="#D1D5DB"/>
+<text x="630.0" y="592.5" font-size="12" fill="#374151">no work or wait region open</text>
+<text x="24" y="610.0" font-size="11" fill="#6B7280">#N: the iteration of the region on its warp; alternate iterations are shaded lighter; a lane per role shows its first warp</text>
+</svg>

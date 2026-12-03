@@ -430,11 +430,18 @@ class CommandLineTest(unittest.TestCase):
     def test_guide_lists_and_prints_the_skills(self) -> None:
         status, output, _ = self.run_cli("guide")
         self.assertEqual(status, 0)
+        self.assertRegex(output, r"submit\s+submit a kernel")
+        self.assertRegex(output, r"bubbles\s+find where warps wait")
         self.assertRegex(output, r"remote\s+set up an account")
         self.assertRegex(output, r"read\s+gate a fetched trace")
         status, output, _ = self.run_cli("guide", "read")
         self.assertEqual(status, 0)
         self.assertTrue(output.startswith("# Reading a MarsTrace report"))
+        for topic in ("submit", "timeline", "bubbles", "stats"):
+            status, output, _ = self.run_cli("guide", topic)
+            self.assertEqual(status, 0)
+            self.assertTrue(output.startswith("# "))
+            self.assertNotIn("name: marstrace-", output)
 
 
 if __name__ == "__main__":
