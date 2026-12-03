@@ -1,0 +1,8 @@
+build/
+fa4_fwd.cubin
+src/fa4_fwd.o
+src/fa4_fwd.h
+src/libcuda_dialect_runtime_static.a
+src/libfa4.so
+src/fa4_driver
+marstrace-results/

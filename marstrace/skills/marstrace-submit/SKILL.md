@@ -12,13 +12,16 @@ The full reference, with every key and limit, is `marstrace guide remote`.
 ## 1. Check the account
 
 ```bash
-marstrace hardware   # GPUs you can use, CUDA versions, token rates
-marstrace credit     # balance, and the minimum a job needs to start
+marstrace hardware   # GPUs, CUDA versions, rates; without a key, the published list
+marstrace credit     # balance, and the minimum a job needs to start (needs a key)
 ```
 
 No `MARSTRACE_API_KEY`, or `api_key_missing`: the user registers at
-https://console.marscompute.ai, adds credit and creates a MarsTrace key (`mt_live_...`),
-then exports it in the shell that starts the agent. Never ask for the key in the chat.
+https://console.marscompute.ai/register (email code or Google; no approval, active at once),
+saves the billing profile, adds credit (a fast job needs $100 of balance to start) and
+creates a key choosing MarsTrace under Models (`mt_live_...`), then exports it in the shell
+that starts the agent. Never ask for the key in the chat. Everything up to the estimate
+(the cubin, the manifest, `marstrace check`) works without a key.
 
 ## 2. Pick the GPU and get the cubin
 
@@ -30,12 +33,14 @@ then exports it in the shell that starts the agent. Never ask for the key in the
 
 ```bash
 nvcc -cubin -arch=sm_100a -lineinfo -o my-job/k.cubin k.cu         # CUDA C++
-marstrace cubin find <kernel-name> --copy-to my-job                # Triton, torch.compile, TileLang: run it once first
-marstrace cubin show my-job/k.cubin                                # check the target matches the GPU
+marstrace cubin find <kernel-name> --copy-to my-job --as k.cubin   # Triton, torch.compile, TileLang: run it once first
+marstrace cubin show my-job/k.cubin                                # the target must read sm_90a / sm_100a / sm_103a
 ```
 
-CuTeDSL: compile with `CUTE_DSL_KEEP=cubin CUTE_DSL_DUMP_DIR=<dir> CUTE_DSL_LINEINFO=1`,
-then `marstrace cubin find <name> --dir <dir> --copy-to my-job`.
+CuTeDSL: `mkdir -p <dir>`, compile with `CUTE_DSL_KEEP=cubin CUTE_DSL_DUMP_DIR=<dir>
+CUTE_DSL_LINEINFO=1 CUTE_DSL_ARCH=sm_103a`, then `marstrace cubin find <name> --dir <dir>
+--copy-to my-job --as k.cubin`. `examples/fa4-forward` compiles FlashAttention-4 without a
+GPU and exports its host code; copy its pattern.
 
 ## 3. Write marstrace.toml
 
@@ -51,6 +56,18 @@ files = ["run.py"]        # a driver that launches the kernel as the user does: 
 The `intent` is the agent's task: say which kernel, which launch (shapes) and what to time
 (phases, warp roles, per-iteration waits). Without a driver, add `source = "src"` or a
 `manifest = "launch.json"`; the agent then derives the launch.
+
+How the agent launches it: the tracer records kernels launched in its own process.
+
+- **A Python driver** runs as is when it needs only what the GPU host has: Python 3.12,
+  torch 2.14.1, triton 3.8.0, nvidia-cutlass-dsl 4.8.1, numpy, safetensors (no network).
+- **A compiled host shim** (CuTeDSL `export_to_c`, C++): send its sources and a `build.sh`
+  that builds a shared library, and name its C entry and arguments in `intent`, e.g.
+  `int fa4_run(int batch, int seqlen, int heads, int headdim, int iters)`. The agent loads
+  the library and calls the entry; an executable on its own cannot be traced. The GPU host
+  has the CUDA 13.0 toolkit and gcc 13 to build it.
+
+Then check it offline: `marstrace check my-job` (manifest, files, sizes, cubin target).
 
 ## 4. Keep the trace within its budget
 

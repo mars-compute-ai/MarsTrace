@@ -99,8 +99,12 @@ Conventional Commits form, with no agent attribution.
 
 ## Using the client
 
-- **Through MCP:** `marstrace_hardware`, `marstrace_estimate`, `marstrace_submit`,
-  `marstrace_job`, `marstrace_fetch` and `marstrace_show` take local paths. Estimate first.
+- **Through MCP:** the tools are `marstrace_guide`, `marstrace_hardware`, `marstrace_credit`,
+  `marstrace_cubin_find`, `marstrace_cubin_show`, `marstrace_check`, `marstrace_estimate`,
+  `marstrace_submit`, `marstrace_jobs`, `marstrace_job`, `marstrace_wait`, `marstrace_cancel`,
+  `marstrace_result`, `marstrace_fetch`, `marstrace_show`, `marstrace_timeline`,
+  `marstrace_bubbles`, `marstrace_stats` and `marstrace_compare`; those that take files take
+  local paths. Estimate first.
   Show the user the rates and the cost at the bounds, and submit only with their yes
   (`accept_cost_at_bounds_usd`). Reuse the same `idempotency_key` when retrying a submission.
 - **Gate the result first.** Read `quality` and `reason_codes` in `result-manifest.json`

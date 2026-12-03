@@ -36,8 +36,9 @@ Then check the client and the account:
 
 ```bash
 pip install 'git+https://github.com/mars-compute-ai/MarsTrace@v0.3.3'   # the version the README installs
-marstrace hardware      # hardware ids, GPU, architecture, CUDA versions, token rates, agent model and limits
+marstrace hardware      # hardware ids, GPU, architecture, CUDA versions, token rates, agent model and limits (without a key: the published list)
 marstrace credit        # available balance, the minimum a job needs to start, the page to add credit
+marstrace check my-job  # offline, no key: the manifest, files, sizes and cubin targets
 ```
 
 `403 forbidden` ("not active, or MarsTrace is not enabled") means the workspace cannot run
@@ -78,7 +79,7 @@ Settle these with the user before writing anything:
 | CUDA C++ | `nvcc -cubin -arch=sm_90a -lineinfo -o k.cubin k.cu` (no GPU needed) |
 | Triton, torch.compile | run it once, then `marstrace cubin find <name> --copy-to my-job` |
 | TileLang | run it once, then `marstrace cubin find <name> --copy-to my-job` |
-| CuTeDSL | compile it with `CUTE_DSL_KEEP=cubin CUTE_DSL_DUMP_DIR=<dir> CUTE_DSL_LINEINFO=1` (older releases: `CUTE_DSL_KEEP_CUBIN=1`); `CUTE_DSL_ARCH=sm_100a` targets another GPU and compiles without one. Then `marstrace cubin find <name> --dir <dir> --copy-to my-job` |
+| CuTeDSL | `mkdir -p <dir>`, then compile with `CUTE_DSL_KEEP=cubin CUTE_DSL_DUMP_DIR=<dir> CUTE_DSL_LINEINFO=1` (older releases: `CUTE_DSL_KEEP_CUBIN=1`); `CUTE_DSL_ARCH=sm_100a` targets another GPU (see section 4 for compiling without one). Then `marstrace cubin find <name> --dir <dir> --copy-to my-job --as k.cubin` |
 | only PTX at hand | `ptxas -arch=sm_90a -lineinfo -o k.cubin k.ptx`; MarsTrace takes cubins only |
 
 A cached cubin is built for the GPU the user ran it on. Check with
@@ -127,22 +128,38 @@ max_attempts = 2                  # 1 to 3, 2 when absent: how often a failed at
   cares about, a launch manifest, or source the agent can build; without one it derives
   the launch from source and spends turns on it. State the problem size in `intent`. A
   driver script that launches the kernel as the user does is the surest of the three.
+- **What the GPU host has.** The agent runs in an image with Python 3.12, torch 2.14.1
+  (CUDA 13.0), triton 3.8.0, nvidia-cutlass-dsl 4.8.1 (with apache-tvm-ffi), numpy,
+  safetensors and einops, the CUDA 13.0 toolkit (nvcc, cudart, the driver stub), gcc 13,
+  cmake, ninja and make. It has no network: anything else ships in `source` or `files`.
+  A Python driver works in every mode when it needs only these packages, and the agent
+  calls it in its own process; send a package the image lacks as source in `source`.
+- **What to send for a compiled host shim: a library and its entry, not only an
+  executable.** The tracer records kernels launched inside its own process, so the agent
+  builds your shim as a shared library and calls one C entry in-process; an executable run
+  on its own cannot be traced. Send the sources and a build script (`build.sh` producing
+  `lib<name>.so`), and name the entry and its arguments in `intent`, e.g. `int fa4_run(int
+  batch, int seqlen, int heads, int headdim, int iters)` returning 0 on success. A
+  `main()` executable beside it is welcome as a local check.
 - **A CuTeDSL kernel takes its arguments as a struct its host code builds** (TMA
-  descriptors, layouts), so a driver must run that host code. Export it with the
-  compiled function's `export_to_c(dir, name)`, link the object and the DSL's
-  `libcuda_dialect_runtime_static.a` into a small C driver with `-lcuda`, and send the
-  driver, the object and the archive in `files`: the driver then runs with the CUDA
-  driver alone. The object embeds the cubin, so send the same cubin in `cubins`.
-  Also send the header `export_to_c` wrote and the driver's source, in `source` or
-  `files`: the tracer records a kernel launched inside its own process, so the agent
-  links the object into a small library from that header and calls it in-process; the
-  driver executable on its own cannot be traced. For a thinking job, a `run` command
-  that launches the kernel from Python in-process works as well.
-  Say in `intent` that the kernel is launched through that driver. In a launch
-  manifest, describe the grid, block and shared memory, but leave out `arguments`:
-  the kernel's parameters are the block the host code packs (many more than the
-  function's tensors), and a list of the function's arguments sends the agent to bind
-  them by hand.
+  descriptors, layouts), so the shim must run that host code. Export it with the compiled
+  function's `export_to_c(dir, name)`, which writes an object (`name.o`, embedding the
+  cubin) and a C header, and send both with the DSL's `libcuda_dialect_runtime_static.a`
+  (in the package's `cu13/lib` or `cu12/lib`) and the cubin in `cubins`. The header uses
+  the CUDA runtime, so the library links `-lcudart -lcuda -lstdc++`. Things that bite:
+  - `CUTE_DSL_ARCH=sm_100a` (or `sm_103a`) compiles for that GPU without one, but a kernel
+    whose host code reads the device (an SM count, a capability) still needs it faked, and
+    torch inputs must be `FakeTensorMode` tensors;
+  - `CUTE_DSL_DUMP_DIR` must exist before compiling, or the compiler fails to write the cubin;
+  - a function compiled with `--enable-tvm-ffi` exports through TVM-FFI, which writes no C
+    header: compile without it;
+  - an argument that is a Python object (not a tensor, scalar or stream) cannot be typed in
+    a header: export a thin `@cute.jit` entry that takes the tensors and the stream and
+    closes over the rest.
+  `examples/fa4-forward` does all of this for FlashAttention-4 in one script
+  (`compile_export.py`), with the library, its entry and the manifest.
+  In a launch manifest for such a kernel, describe the grid, block and shared memory, but
+  leave out `arguments`: the kernel's parameters are the block the host code packs.
 - **A launch manifest** is JSON whose `schema_version` is `marscompute.kernel-launch`. The
   agent on the GPU host reads the rest as a description, so name the kernel, the launch
   shape, the buffers and the arguments plainly:

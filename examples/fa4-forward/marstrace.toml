@@ -1,0 +1,23 @@
+hardware = "b300"                 # b200: run compile_export.py sm_100a first
+intent = """
+Trace the FlashAttention-4 forward kernel (CuTeDSL, the only kernel in fa4_fwd.cubin) at batch 4,
+seqlen 8192 for q and kv, 16 heads, head dim 128, bf16, causal: grid (32, 16, 4), 512 threads per CTA;
+resident CTAs claim further tiles with cluster launch control.
+Launch it through src/: `bash src/build.sh` builds libfa4.so from fa4_fwd.o (it embeds this cubin);
+load it in-process and call `int fa4_run(int batch, int seqlen, int heads, int headdim, int iters)`
+with (4, 8192, 16, 128, 1); it returns 0 on success.
+Time each warp role (load, MMA, softmax, correction, epilogue) per tile, and put an enter and a leave
+around each role's barrier waits so the result shows where each role waits on another. Record per
+warp, keep one warp per role and the first 4 CTAs.
+"""
+
+[workspace]
+cubins = ["fa4_fwd.cubin"]
+source = "src"
+
+[agent]
+max_turns = 150
+max_wall_seconds = 2400
+
+[limits]
+max_attempts = 1

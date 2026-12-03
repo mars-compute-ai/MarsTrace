@@ -16,20 +16,20 @@ See what runs inside your CUDA kernel, warp by warp, on cloud H200, B200 and B30
 
 ## Quick start
 
-1. Get a MarsTrace key (`mt_live_...`) at [console.marscompute.ai](https://console.marscompute.ai/register) ([steps](docs/account.md)). MarsTrace is in early access: jobs run once your workspace is enabled.
+1. Sign up at [console.marscompute.ai](https://console.marscompute.ai/register) (no approval), add credit and create a MarsTrace key (`mt_live_...`) ([steps](docs/account.md)).
 2. Install and set the key:
    ```bash
-   pip install 'git+https://github.com/mars-compute-ai/MarsTrace@v0.3.3'
+   pip install 'git+https://github.com/mars-compute-ai/MarsTrace@v0.3.3'   # the package is mars-trace, the command marstrace
    export MARSTRACE_API_KEY=mt_live_...
    ```
 3. Connect your agent (below), then ask it, e.g. *"Trace `flash_fwd` in `src/attn.py` on a B300 at seqlen 8192 and show me where each warp role waits."*
-4. Read the result:
+4. Read the result. `marstrace submit <job dir> --wait` saves it under `<job dir>/marstrace-results/<job>/`, and `marstrace fetch <job>` under `./marstrace-results/<job>/`:
    ```bash
    marstrace timeline marstrace-results/<job>/marstrace.json --by role
    marstrace bubbles  marstrace-results/<job>/marstrace.json
    ```
 
-No job yet? In a clone of this repository, `marstrace stats examples/traces/fa4-b300.json` reads the sample above.
+No job yet? In a clone of this repository, `marstrace stats examples/traces/fa4-b300.json` reads the sample above, `marstrace bubbles examples/traces/deepgemm-b300.json` a kernel with clear waits, and [examples/fa4-forward](examples/fa4-forward) prepares the FA4 job itself.
 
 ## Connect your agent
 
@@ -53,6 +53,8 @@ Any other MCP client:
 ## CLI
 
 ```bash
+marstrace hardware                         # GPUs and rates (the published list without a key)
+marstrace check my-job                     # check a job directory offline, no key needed
 marstrace estimate my-job                  # price a job directory (cubin + marstrace.toml)
 marstrace submit my-job --wait             # submit, wait, fetch into marstrace-results/<job>/
 marstrace timeline <result> --svg out.svg  # draw a CTA; --by role, --block, --from/--to, --zoom

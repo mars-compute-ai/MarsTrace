@@ -23,14 +23,22 @@ Over MCP: `marstrace_bubbles` (`trace`, `top`, `min`) answers the same JSON.
 
 ## Reading it, top to bottom
 
-```
-| role            | rows | row time us |  gap us | wait us | bubble % | per row us |
-| Correction Warp |    8 |      2436.8 | 110.336 |   79.68 |      7.8 |     23.752 |
+On `examples/traces/deepgemm-b300.json` (DeepGEMM FP8 GEMM on a B300, sixteen CTAs):
 
-| role            | kind | after                  | before                          | count | p50 us | total us | share % |
-| Correction Warp |  gap | correction O rescale   | correction wait for score stage |    56 |  1.952 |  110.336 |    58.1 |
-| Correction Warp | wait | correction O rescale   | correction wait for score stage |    56 |  1.248 |   69.504 |    36.6 |
 ```
+| role            | rows | row time us | gap us | wait us | bubble % | per row us |
+| TMA Warp        |   16 |      51.808 | 15.552 |  36.256 |    100.0 |      3.238 |
+| MMA Warp        |    8 |      30.656 | 15.072 |   13.76 |     94.1 |      3.604 |
+| Epilogue Warp   |   64 |      377.12 |  1.344 | 308.672 |     82.2 |      4.844 |
+
+| role          | kind | after       | before             | count | p50 us | total us | share % |
+| Epilogue Warp | wait | (row start) | epi_wait_tmem_full |    64 |  4.784 |  308.672 |    69.1 |
+| TMA Warp      | wait | tma_wait_empty | tma_wait_empty  |   240 |   0.16 |   35.808 |     8.0 |
+```
+
+Here the epilogue warps spend 4.8 us of a 6.4 us kernel waiting for the tensor memory to fill:
+they wait on the MMA, which itself waits on the loads. A role traced only by its wait regions
+(the TMA warp here) reads 100%: its work is the gaps between them.
 
 1. **By role, `bubble %`**: the share of a role's measured time that is gap or wait. A few
    percent is a busy role; tens of percent is a role that stalls. Compare roles: the one

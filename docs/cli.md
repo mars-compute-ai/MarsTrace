@@ -58,6 +58,9 @@ Time a warp does not work, summed four ways. A **wait** is time inside a wait re
 | `--top N` | rows per list (default 10) |
 | `--min T` | ignore bubbles shorter than T µs |
 
+`examples/traces/deepgemm-b300.json` shows clear waits: its epilogue warps wait 4.8 us of a
+6.4 us kernel for the tensor memory to fill. A smaller case:
+
 ```
 $ marstrace bubbles tests/fixtures/fa4-b300-correction-waits.json --top 3
 Bubbles by role (gap: no work or wait region open; wait: inside a wait region)
@@ -93,7 +96,8 @@ Slowest 3 intervals
 | epilogue: one tile O store | Epilogue Warp | block 0 warp 13 |         0 |   0.0 |      84.576 |
 ```
 
-- **Regions**: durations per region; `share %` is the region's part of all interval time.
+- **Regions**: durations per region; `share %` is the region's part of all interval time,
+  summed over rows, so a role with more warps weighs more. Compare durations with `p50`.
 - **Roles**: the iteration time (between starts of the role's period region, else its most
   frequent region) and how the role's measured time splits into work, wait and gap.
 - **Overlap**: how much of a CTA's working time has two or more roles working at once.
