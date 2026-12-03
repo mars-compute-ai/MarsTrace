@@ -1014,6 +1014,47 @@ class JobManifest:
                 )
         return map_entry
 
+    @staticmethod
+    def check_offline(
+        directory: str,
+        hardware: str | None = None,
+        cuda_version: str | None = None,
+    ) -> dict[str, Any]:
+        """Check a job directory without a key or the network: the manifest, every file it names,
+        the sizes, and each cubin's target against the published hardware.
+
+        Args:
+            directory: the job directory, holding ``marstrace.toml``
+            hardware: a hardware id overriding the manifest's
+            cuda_version: a CUDA version overriding the manifest's
+
+        Returns:
+            what was checked: mode, hardware, cubins with their targets and kernels, uploads
+
+        Raises:
+            ManifestError: the manifest, a file, a size or a cubin target is wrong
+        """
+        manifest = JobManifest.load(directory=directory)
+        if hardware is not None:
+            manifest.hardware = hardware
+        if cuda_version is not None:
+            manifest.cuda_version = cuda_version
+        map_entry = manifest.select_hardware(PublishedHardware.answer())
+        list_input = manifest.list_input()
+        return {
+            "ok": True,
+            "mode": manifest.mode,
+            "hardware": manifest.hardware,
+            "gpu": map_entry["gpu"],
+            "architecture": map_entry["architecture"],
+            "cubins": [
+                {"path": relative_path, "target": binary.target(), "kernels": binary.list_kernel}
+                for relative_path, binary in zip(manifest.workspace.list_cubin, manifest.list_binary)
+            ],
+            "uploads": len(list_input),
+            "upload_bytes": sum(job_input.size_bytes() for job_input in list_input),
+        }
+
     def list_input(self) -> list[JobInput]:
         """The files the workspace uploads, checked against the service's size limits.
 
@@ -1143,3 +1184,41 @@ class JobManifest:
         if map_limits is not None:
             map_request["limits"] = map_limits
         return map_request
+
+
+class PublishedHardware:
+    """The hardware MarsTrace offers as its public page lists it, for a client without a key:
+    ``marstrace hardware`` shows it, and ``marstrace check`` checks a job against it. The
+    service's own list, with its availability and the workspace's rates, needs a key."""
+
+    PRICING_URL = "https://marscompute.ai/marstrace"
+    CUDA_VERSION = "13.0"
+    LIST_HARDWARE = (
+        ("h200", "H200", "sm_90a"),
+        ("b200", "B200", "sm_100a"),
+        ("b300", "B300", "sm_103a"),
+    )
+
+    @staticmethod
+    def answer() -> dict[str, Any]:
+        """The published list, shaped as the service answers ``GET /v1/hardware``.
+
+        Returns:
+            the hardware, without rates or the agent's limits, and where the rates are published
+        """
+        return {
+            "published": True,
+            "rates": None,
+            "pricing_url": PublishedHardware.PRICING_URL,
+            "hardware": [
+                {
+                    "id": hardware_id,
+                    "gpu": gpu,
+                    "architecture": architecture,
+                    "available": True,
+                    "cuda_versions": [PublishedHardware.CUDA_VERSION],
+                    "default_cuda_version": PublishedHardware.CUDA_VERSION,
+                }
+                for hardware_id, gpu, architecture in PublishedHardware.LIST_HARDWARE
+            ],
+        }

@@ -1,4 +1,5 @@
 import json
+import re
 import statistics
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -95,6 +96,11 @@ class TraceRun:
     SET_KIND = frozenset({KIND_WORK, KIND_WAIT, KIND_MIXED})
     WAIT_WORDS = ("wait", "stall", "spin", "idle")
     NANOSECONDS_PER_MICROSECOND = 1000.0
+    KERNEL_CHARS_MAX = 80
+    CUTE_DSL_PREFIX = "kernel_cutlass_kernel_"
+    ITANIUM_NESTED_PREFIX = "_ZN"
+    CUTE_DSL_ARGUMENTS = re.compile(r"_object_at_.*$|_tensor\d{4}.*$")
+    LOWER_TO_UPPER = re.compile(r"(?<=[a-z0-9])(?=[A-Z][a-z])")
 
     path: str
     run_index: int
@@ -277,6 +283,36 @@ class TraceRun:
             map_count[row.block] += len(row.list_segment)
         return max(sorted(map_count), key=lambda block: map_count[block])
 
+    @staticmethod
+    def short_kernel(name: str) -> str:
+        """A kernel name for a heading: a CuTeDSL name without its prefix and argument mangling
+        (``flash_attncuteflash_fwd_sm100 FlashAttentionForwardSm100``), a C++ symbol as its scope
+        and name (``deep_gemm::sm100_fp8_fp4_gemm_1d1d_impl<…>``), others cut to fit."""
+        if name.startswith(TraceRun.ITANIUM_NESTED_PREFIX):
+            name = TraceRun._itanium_scope(name)
+        elif name.startswith(TraceRun.CUTE_DSL_PREFIX):
+            stem = TraceRun.CUTE_DSL_ARGUMENTS.sub("", name[len(TraceRun.CUTE_DSL_PREFIX):])
+            match = TraceRun.LOWER_TO_UPPER.search(stem)
+            name = f"{stem[:match.start()]} {stem[match.start():]}" if match else stem
+        return name if len(name) <= TraceRun.KERNEL_CHARS_MAX else name[: TraceRun.KERNEL_CHARS_MAX - 1] + "…"
+
+    @staticmethod
+    def _itanium_scope(symbol: str) -> str:
+        """The scope and name of a nested C++ symbol (``_ZN9deep_gemm4implI...``), without its
+        template arguments; the symbol itself when it does not read as one."""
+        list_part: list[str] = []
+        position = len(TraceRun.ITANIUM_NESTED_PREFIX)
+        while position < len(symbol) and symbol[position].isdigit():
+            digits = re.match(r"\d+", symbol[position:])
+            length = int(digits.group(0))
+            position += len(digits.group(0))
+            list_part.append(symbol[position:position + length])
+            position += length
+        if not list_part:
+            return symbol
+        is_template = position < len(symbol) and symbol[position] == "I"
+        return "::".join(list_part) + ("<…>" if is_template else "")
+
     def header(self) -> dict[str, Any]:
         """What the run is: kernel, launch, clock and size, for every command's output."""
         return {
@@ -284,6 +320,7 @@ class TraceRun:
             "run": self.run_index,
             "runs": self.nb_runs,
             "kernel": self.kernel,
+            "kernel_short": TraceRun.short_kernel(self.kernel),
             "grid": self.grid,
             "block": self.block_dim,
             "clock": self.clock_type,

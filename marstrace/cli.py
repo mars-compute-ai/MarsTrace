@@ -5,7 +5,9 @@ import sys
 from typing import Any
 from marstrace.analysis import DeliveredAnalysis
 from marstrace.binary import DslCache, KernelBinary
-from marstrace.error import MarsTraceError
+from marstrace.client import Credentials
+from marstrace.error import MarsTraceError, ServiceError
+from marstrace.job import JobManifest, PublishedHardware
 from marstrace.guide import AgentGuide
 from marstrace.mcp import McpServer
 from marstrace.optimization import DeliveredOptimization
@@ -19,6 +21,7 @@ class JobCommands:
 
     JSON_INDENT = 2
     JOBS_LIMIT_DEFAULT = 20
+    BYTES_PER_MIB = 1048576
     SET_YES = {
         "y",
         "yes",
@@ -101,12 +104,19 @@ class JobCommands:
     def hardware(args: argparse.Namespace) -> None:
         """List the hardware a job can run on, with its architecture and CUDA versions, the
         service's token rates, and the agent model."""
-        map_hardware = JobCommands._workflow().hardware()
+        try:
+            map_hardware = JobCommands._workflow().hardware()
+        except ServiceError as err:
+            if err.code != Credentials.CODE_KEY_MISSING:
+                raise
+            map_hardware = PublishedHardware.answer()
         if args.json:
             JobCommands._print_json(map_hardware)
             return
         map_rates = map_hardware["rates"]
-        if map_rates is None:
+        if map_hardware.get("published"):
+            print(f"tokens    see {map_hardware['pricing_url']}; with MARSTRACE_API_KEY set this lists your workspace's rates")
+        elif map_rates is None:
             print("tokens    no published price")
         else:
             print(
@@ -124,9 +134,12 @@ class JobCommands:
             ]
             print(
                 f"{map_entry['id']:<8} {map_entry['gpu']:<8} {map_entry['architecture']:<8} "
-                f"{'available' if map_entry['available'] else 'not available now'}"
+                f"{'offered' if map_hardware.get('published') else 'available' if map_entry['available'] else 'not available now'}"
             )
             print(f"{'':<8} CUDA {', '.join(list_version)}")
+        if map_hardware.get("published"):
+            print(f"No MARSTRACE_API_KEY, so this is the published list. To get a key: {AgentGuide.CONSOLE_URL}/register, then marstrace guide submit.")
+            return
         map_agent = map_hardware["agent"]
         print(f"agent model: {map_agent['model']}")
         print(
@@ -213,9 +226,30 @@ class JobCommands:
             print(f"refused   {map_summary['message'] or 'the available balance is below the minimum'}")
 
     @staticmethod
+    def check(args: argparse.Namespace) -> None:
+        """Check a job directory without a key or the network: the manifest, every file it names,
+        the sizes, and each cubin's target against the published hardware."""
+        map_check = JobManifest.check_offline(
+            directory=args.directory,
+            hardware=args.hardware,
+            cuda_version=args.cuda_version,
+        )
+        print(
+            f"{JobManifest.FILE_NAME}: ok, mode {map_check['mode']}, hardware {map_check['hardware']} "
+            f"({map_check['gpu']}, {map_check['architecture']})"
+        )
+        for map_cubin in map_check["cubins"]:
+            print(f"  cubin {map_cubin['path']}: {map_cubin['target']}, {len(map_cubin['kernels'])} kernel(s)")
+            for kernel_name in map_cubin["kernels"]:
+                print(f"    {kernel_name}")
+        print(f"  {map_check['uploads']} upload(s), {map_check['upload_bytes'] / JobCommands.BYTES_PER_MIB:.1f} MiB in all")
+        print("ok: estimate it with marstrace estimate " + args.directory)
+
+    @staticmethod
     def estimate(args: argparse.Namespace) -> None:
         """Upload and price a job directory, then print the rates, the cost at the bounds and
         the balance."""
+        JobManifest.load(directory=args.directory)
         quoted = JobCommands._workflow().quote(
             directory=args.directory,
             hardware=args.hardware,
@@ -230,6 +264,7 @@ class JobCommands:
     def submit(args: argparse.Namespace) -> None:
         """Upload, price, confirm the cost and submit a job directory; a key the directory
         already submitted under is submitted again as recorded."""
+        JobManifest.load(directory=args.directory)
         workflow = JobCommands._workflow()
         map_job = None
         if args.idempotency_key is not None:
@@ -369,6 +404,7 @@ class BinaryCommands:
             list_directory=args.dir,
             copy_to=args.copy_to,
             pick=args.pick,
+            copy_as=args.copy_as,
         )
         for found_id, map_kernel in enumerate(map_found["kernels"]):
             print(f"[{found_id}] {map_kernel['name']}")
@@ -437,6 +473,13 @@ class CommandLine:
         )
         CommandLine._add_json(credit)
         credit.set_defaults(func=JobCommands.credit)
+
+        check = subparsers.add_parser(
+            name="check",
+            help="check a job directory offline, no key needed: manifest, files, sizes, cubin targets",
+        )
+        CommandLine._add_job_directory(check)
+        check.set_defaults(func=JobCommands.check)
 
         estimate = subparsers.add_parser(
             name="estimate",
@@ -569,6 +612,12 @@ class CommandLine:
             default=0,
             help="the match --copy-to copies, by its number in the list",
         )
+        cubin_find.add_argument(
+            "--as",
+            dest="copy_as",
+            default=None,
+            help="the file name of the copy, such as k.cubin (default: the cache's name)",
+        )
         cubin_find.set_defaults(func=BinaryCommands.find)
         cubin_show = cubin_commands.add_parser(
             name="show",
@@ -576,6 +625,23 @@ class CommandLine:
         )
         cubin_show.add_argument("binary")
         cubin_show.set_defaults(func=BinaryCommands.show)
+
+    # the viewer's help, which ``marstrace/viewer`` generates, in the words the client uses
+    MAP_SHOW_WORDS = {
+        "a Section_IntraKernelTrace report": "a MarsTrace trace result (marstrace.json)",
+        "Path to a .json report produced by Section_IntraKernelTrace": "a trace result: marstrace.json of a fetched job",
+        "payload tick": "the trace's clock units, ns or cycles",
+    }
+
+    @staticmethod
+    def _customer_words(parser: argparse.ArgumentParser) -> None:
+        """Rewrite the viewer's help in the client's words, without editing the generated viewer."""
+        for old, new in CommandLine.MAP_SHOW_WORDS.items():
+            if parser.description:
+                parser.description = parser.description.replace(old, new)
+            for action in parser._actions:
+                if action.help:
+                    action.help = action.help.replace(old, new)
 
     @staticmethod
     def build_parser() -> argparse.ArgumentParser:
@@ -593,6 +659,7 @@ class CommandLine:
         CommandLine._add_binary_commands(subparsers)
         TraceCommands.register(subparsers)
         ShowCommand().register(subparsers)
+        CommandLine._customer_words(subparsers.choices["show"])
         DeliveredAnalysis.extend_show(subparsers)
         DeliveredOptimization.extend_show(subparsers)
         return parser

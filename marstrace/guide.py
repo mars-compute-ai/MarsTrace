@@ -31,16 +31,17 @@ class AgentGuide:
     CONSOLE_URL = "https://console.marscompute.ai"
     # the steps that give a user a MarsTrace key with credit behind it, as the console orders them
     SETUP_STEPS = (
-        "MarsTrace needs a MarsCompute account with credit and a MarsTrace API key. Walk the user "
-        "through it; never ask them to paste the key into the chat:\n"
-        f"1. Register at {CONSOLE_URL}/register (an email code or Google; no approval).\n"
-        f"2. Save the billing profile at {CONSOLE_URL}/tenant/billing/profile.\n"
+        "MarsTrace needs a MarsCompute account with credit and a MarsTrace API key. Registration "
+        "needs no approval. Walk the user through it; never ask them to paste the key into the chat:\n"
+        f"1. Register at {CONSOLE_URL}/register with an email code or Google; the workspace is active at once.\n"
+        f"2. Save the billing profile at {CONSOLE_URL}/tenant/billing/profile, which accepts the Terms.\n"
         f"3. Add credit at {CONSOLE_URL}/tenant/billing/credits; a job starts only while the "
-        "balance reaches the minimum that marstrace credit shows.\n"
+        "balance reaches the minimum that marstrace credit shows ($100 for a fast job).\n"
         f"4. Create a key at {CONSOLE_URL}/tenant/api-keys, choosing MarsTrace under Models. "
         "It starts with mt_live_; the console's other API keys do not work here.\n"
         "5. The user sets it in the shell that starts the agent, e.g. "
         "export MARSTRACE_API_KEY=mt_live_..., then restarts the agent so the MCP server reads it.\n"
+        "Without a key, marstrace hardware lists the GPUs and marstrace check checks a job directory.\n"
         "Read the workflow with marstrace guide submit (MCP: marstrace_guide, topic submit)."
     )
 

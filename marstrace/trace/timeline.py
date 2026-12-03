@@ -59,7 +59,6 @@ class TimelineView:
     SVG_LABEL_MIN_BAR = 34
     ODD_ITERATION_SHADE = 0.55
     SVG_FONT = "Inter, Segoe UI, Helvetica Neue, Arial, sans-serif"
-    TITLE_CHARS_MAX = 90
 
     run: TraceRun
     block: int
@@ -223,7 +222,7 @@ class TimelineView:
         bin_ticks = (self.end - self.start) / width
         name_width = max(len(f"{lane.role} {lane.name}") for lane in self.list_lane) + 1
         list_line = [
-            f"{self.run.kernel[:TimelineView.TITLE_CHARS_MAX]}",
+            TraceRun.short_kernel(self.run.kernel),
             f"block {self.block}, {len(self.list_lane)} lanes, window {self.run.to_unit(self.start - self.run.start)}"
             f"-{self.run.to_unit(self.end - self.run.start)} {self.run.unit} from the kernel start",
             "",
@@ -346,7 +345,7 @@ class TimelineView:
         )
         map_fill = self._fill_map()
         list_body: list[str] = []
-        heading = escape(title or self.run.kernel[: TimelineView.TITLE_CHARS_MAX])
+        heading = escape(title or TraceRun.short_kernel(self.run.kernel))
         grid = "x".join(str(value) for value in self.run.grid) if self.run.grid else "?"
         block_dim = "x".join(str(value) for value in self.run.block_dim) if self.run.block_dim else "?"
         subtitle = (

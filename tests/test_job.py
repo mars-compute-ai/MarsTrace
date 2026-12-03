@@ -156,7 +156,7 @@ class TranslationTest(unittest.TestCase):
             self.load(AGENT_TOP.replace("h200", "a100") + WORKSPACE + AGENT + LIMITS).select_hardware(HARDWARE)
         with self.assertRaisesRegex(ManifestError, "b300 is not offered now"):
             self.load(AGENT_TOP.replace("h200", "b300") + WORKSPACE + AGENT + LIMITS).select_hardware(HARDWARE)
-        with self.assertRaisesRegex(ManifestError, "matmul.cubin targets sm_90, but b200 is sm_100a"):
+        with self.assertRaisesRegex(ManifestError, "matmul.cubin targets sm_90a, but b200 is sm_100a"):
             self.load(AGENT_TOP.replace("h200", "b200") + WORKSPACE + AGENT + LIMITS).select_hardware(HARDWARE)
 
     def test_cuda_version_is_spelled_and_offered(self) -> None:

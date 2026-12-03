@@ -86,7 +86,7 @@ class McpStdioTest(unittest.TestCase):
             [tool["name"] for tool in list_tool],
             [
                 "marstrace_guide", "marstrace_hardware", "marstrace_credit", "marstrace_cubin_find",
-                "marstrace_cubin_show",
+                "marstrace_cubin_show", "marstrace_check",
                 "marstrace_estimate", "marstrace_submit", "marstrace_jobs", "marstrace_job", "marstrace_wait",
                 "marstrace_cancel", "marstrace_result", "marstrace_fetch", "marstrace_show",
                 "marstrace_timeline", "marstrace_bubbles", "marstrace_stats", "marstrace_compare",
@@ -142,6 +142,9 @@ class McpStdioTest(unittest.TestCase):
             self.assertIn("zoom: 53.0 to 62.0", drawn["svg"])
             with open(path, encoding="utf-8") as svg_file:
                 self.assertEqual(svg_file.read(), drawn["svg"])
+        checked = json.loads(self.call("marstrace_check", directory=EXAMPLE_DIRECTORY)["content"][0]["text"])
+        self.assertTrue(checked["ok"])
+        self.assertEqual(checked["cubins"][0]["target"], "sm_90a")
         missing = self.call("marstrace_stats", trace="no-such-file.json")
         self.assertTrue(missing["isError"])
         self.assertIn("no such file", missing["content"][0]["text"])

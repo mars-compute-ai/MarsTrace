@@ -28,7 +28,7 @@ class TraceCommands:
         """Print what the run is."""
         grid = "x".join(str(value) for value in map_header["grid"]) if map_header["grid"] else "?"
         block = "x".join(str(value) for value in map_header["block"]) if map_header["block"] else "?"
-        print(f"{map_header['kernel'][:100]}")
+        print(map_header["kernel_short"])
         print(
             f"run {map_header['run']} of {map_header['runs']}, grid {grid}, block {block}, "
             f"{map_header['records']} records, {map_header['rows']} rows in {map_header['blocks']} blocks, "
@@ -80,7 +80,7 @@ class TraceCommands:
                 try:
                     cairosvg = importlib.import_module(TraceCommands.PNG_MODULE)
                 except ImportError as err:
-                    raise TraceFileError("--png needs cairosvg: pip install cairosvg, or use --svg") from err
+                    raise TraceFileError("--png needs cairosvg (and the cairo library): pip install 'mars-trace[png]', or use --svg") from err
                 cairosvg.svg2png(bytestring=svg.encode(), write_to=args.png, scale=2.0)
                 print(f"wrote {args.png}")
             return
