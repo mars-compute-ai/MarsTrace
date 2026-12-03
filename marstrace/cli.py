@@ -9,6 +9,7 @@ from marstrace.error import MarsTraceError
 from marstrace.guide import AgentGuide
 from marstrace.mcp import McpServer
 from marstrace.optimization import DeliveredOptimization
+from marstrace.trace.command import TraceCommands
 from marstrace.viewer.cli.show import ShowCommand
 from marstrace.workflow import MarsTraceWorkflow, QuotedJob
 
@@ -525,7 +526,7 @@ class CommandLine:
 
         guide = subparsers.add_parser(
             name="guide",
-            help="print the guide an agent follows: remote (set up, submit, fetch) or read (read a trace)",
+            help="print a guide an agent follows: submit, timeline, bubbles, stats, or the full references remote and read",
         )
         guide.add_argument(
             "topic",
@@ -590,6 +591,7 @@ class CommandLine:
         subparsers = parser.add_subparsers()
         CommandLine._add_service_commands(subparsers)
         CommandLine._add_binary_commands(subparsers)
+        TraceCommands.register(subparsers)
         ShowCommand().register(subparsers)
         DeliveredAnalysis.extend_show(subparsers)
         DeliveredOptimization.extend_show(subparsers)
