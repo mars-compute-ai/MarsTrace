@@ -67,6 +67,10 @@ or a warp.
 | `empty_trace` | nothing recorded: the sites never executed under this launch. No timeline exists |
 | `sites_without_records` | some sites never executed on the traced path; regions using them are empty |
 | `unpaired_region_boundaries` | a region's pair rate is below 100%: unequal enter and leave counts, or a record buffer that wrapped. Say which before using its numbers |
+| `waits_unmeasured` | a kernel of several roles was traced without any region that measures a wait: the timeline shows work only, and cannot say what a role waits for. Ask in `intent` for waits at the barriers or scoreboard waits |
+| `waits_per_tile_only` | every wait region recurs about once per turn (tile) of its role, none per iteration: per-iteration waits are not measured, so a wait inside the loop cannot be told from the work around it. Ask in `intent` for the waits inside the loop |
+| `region_pairs_cross_iterations` | a region's enter and leave pair across iterations of the kernel rather than within one: its durations are not what its label says. Read it with care, or ask for sites that pair within the iteration |
+| `analysis_partial` | the analyser could not finish every part of the summary; the codes after it say which check did not pass |
 | `regions_without_intervals` | a declared region produced no interval: its sites are backwards or on disjoint paths |
 | `record_limit_reached`, `trace_size_limit_reached` | the report was cut to fit: later records or runs are missing, so counts are lower bounds. Ask in `intent` for fewer sites per iteration, warp-level records or a smaller launch |
 | `run_limit_reached`, `run_file_too_large` | some runs the agent saved were left out of the report |
