@@ -119,6 +119,16 @@ class MarsTraceWorkflow:
         UNUSABLE_REASON: "the trace is unusable, so the job is not charged",
         FAILED_NO_RESULT_REASON: "the job failed without a result, so it is not charged",
     }
+    # how a session ended, for the reason codes that say it
+    MAP_ENDING_NOTE = {
+        "agent_input_cap_reached": "the agent reached [agent] max_input_tokens; raise it, and bound the cost with [limits] max_attempt_cost_usd",
+        "agent_output_cap_reached": "the agent reached [agent] max_output_tokens; raise it, and bound the cost with [limits] max_attempt_cost_usd",
+        "agent_call_cap_reached": "the agent reached its call cap; raise [agent] max_turns",
+        "agent_cost_cap_reached": "the agent reached [limits] max_attempt_cost_usd; raise it if the balance allows",
+        "session_turn_limit_reached": "the agent reached [agent] max_turns; raise it",
+        "session_time_limit_reached": "the agent reached [agent] max_wall_seconds; raise it",
+        "agent_session_incomplete": "the agent's session ended early for another reason",
+    }
     SET_JOB_FINAL_STATUS = {
         "succeeded",
         "failed",
@@ -481,6 +491,29 @@ class MarsTraceWorkflow:
             the result
         """
         return self._client.result(job_id)
+
+    @staticmethod
+    def ending_lines(
+        quality: str,
+        list_reason_code: list[str],
+    ) -> list[str]:
+        """The lines that say a result's quality and how its session ended.
+
+        Args:
+            quality: the result's quality
+            list_reason_code: its reason codes
+
+        Returns:
+            a `quality` line, then an `ended` line for each code that names how the session ended
+        """
+        return [
+            f"quality   {quality} {', '.join(list_reason_code)}".rstrip(),
+            *(
+                f"ended     {MarsTraceWorkflow.MAP_ENDING_NOTE[code]}"
+                for code in list_reason_code
+                if code in MarsTraceWorkflow.MAP_ENDING_NOTE
+            ),
+        ]
 
     @staticmethod
     def queue_text(map_queue: dict[str, Any]) -> str:

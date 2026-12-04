@@ -662,6 +662,8 @@ class FakeService(http.server.BaseHTTPRequestHandler):
             "name": "marstrace.json",
             "sha256": hashlib.sha256(data).hexdigest(),
             "size_bytes": len(data),
+            "quality": "usable",
+            "reason_codes": [],
             "download_url": f"{FakeService.state.origin}/storage/results/{job['job_id']}",
             "expires_at": TIMESTAMP,
         }

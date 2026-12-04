@@ -74,6 +74,12 @@ class JobCommands:
             if map_progress.get("optimize"):
                 print(f"optimize  {MarsTraceWorkflow.optimize_progress_text(map_progress['optimize'])}")
         map_result = map_job["result"] or {}
+        if map_result.get("quality"):
+            for line in MarsTraceWorkflow.ending_lines(
+                quality=map_result["quality"],
+                list_reason_code=map_result.get("reason_codes") or [],
+            ):
+                print(line)
         if map_result.get("optimization"):
             print(f"optimized {MarsTraceWorkflow.optimization_result_text(map_result['optimization'])}")
         for map_attempt in map_job["attempts"]:
@@ -318,7 +324,11 @@ class JobCommands:
             encoding="utf-8",
         ) as manifest_file:
             map_manifest = json.load(manifest_file)
-        print(f"quality   {map_manifest['quality']} {', '.join(map_manifest['reason_codes'])}".rstrip())
+        for line in MarsTraceWorkflow.ending_lines(
+            quality=map_manifest["quality"],
+            list_reason_code=map_manifest["reason_codes"],
+        ):
+            print(line)
         analysis = DeliveredAnalysis.from_file(trace_path)
         if analysis is not None:
             print(analysis.text(), end="")
