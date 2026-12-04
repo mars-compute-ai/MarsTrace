@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 from marstrace.cli import CommandLine
 from marstrace.trace.bubbles import Bubble, BubbleFinder
-from marstrace.trace.model import TraceRun
+from marstrace.trace.model import Segment, TraceRun
 from marstrace.trace.stats import TraceStats
 from marstrace.trace.timeline import TimelineView
 
@@ -151,6 +151,16 @@ class TimelineTests(unittest.TestCase):
             for interval in lane["intervals"]:
                 self.assertLess(interval["start"], 62.0)
                 self.assertGreater(interval["start"] + interval["duration"], 53.0)
+
+    def test_a_nested_region_shows_through_the_one_around_it(self) -> None:
+        def segment(label: str, start: int, end: int) -> Segment:
+            return Segment(label=label, role="Consumer", kind=TraceRun.KIND_WORK, start=start, end=end, iteration=0)
+
+        list_segment = [segment("mainloop", 0, 1_000), segment("issue", 100, 160), segment("wait", 160, 400)]
+        cover = TimelineView._innermost_cover(list_segment=list_segment, bin_start=150, bin_end=450)
+        self.assertEqual(max(cover, key=lambda key: cover[key]), ("wait", 0))
+        self.assertEqual(cover[("mainloop", 0)], 50)
+        self.assertEqual(cover[("issue", 0)], 10)
 
     def test_an_empty_block_is_refused(self) -> None:
         status, _, stderr = run_cli("timeline", TILES, "--block", "5")
