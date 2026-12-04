@@ -182,6 +182,36 @@ class TimelineView:
                 )
         return list_lane
 
+    @staticmethod
+    def _innermost_cover(
+        list_segment: list[Segment],
+        bin_start: float,
+        bin_end: float,
+    ) -> dict[tuple[str, int], float]:
+        """The time of a bin each region holds, less the time of the regions nested inside it,
+        so an inner region shows through the outer one around it."""
+        list_overlap = [
+            (segment, min(segment.end, bin_end) - max(segment.start, bin_start))
+            for segment in list_segment
+            if segment.kind != TraceRun.KIND_PERIOD
+        ]
+        list_overlap = [(segment, overlap) for segment, overlap in list_overlap if overlap > 0]
+        map_cover: dict[tuple[str, int], float] = {}
+        for outer, overlap in list_overlap:
+            nested = sum(
+                inner_overlap
+                for inner, inner_overlap in list_overlap
+                if inner is not outer
+                and inner.start >= outer.start
+                and inner.end <= outer.end
+                and inner.end - inner.start < outer.end - outer.start
+            )
+            exclusive = max(overlap - nested, 0.0)
+            if exclusive > 0:
+                key = (outer.label, outer.iteration % 2)
+                map_cover[key] = map_cover.get(key, 0.0) + exclusive
+        return map_cover
+
     def _glyph_map(self) -> dict[str, tuple[str, str]]:
         """Glyphs per region, for even and odd iterations: block shapes for work, a light shade for waits."""
         map_glyph: dict[str, tuple[str, str]] = {}
@@ -236,16 +266,15 @@ class TimelineView:
             for column in range(width):
                 bin_start = self.start + column * bin_ticks
                 bin_end = bin_start + bin_ticks
-                map_cover: dict[tuple[str, int], float] = {}
-                is_period_start = False
-                for segment in lane.list_segment:
-                    if segment.kind == TraceRun.KIND_PERIOD:
-                        is_period_start = is_period_start or bin_start <= segment.start < bin_end
-                        continue
-                    overlap = min(segment.end, bin_end) - max(segment.start, bin_start)
-                    if overlap > 0:
-                        key = (segment.label, segment.iteration % 2)
-                        map_cover[key] = map_cover.get(key, 0.0) + overlap
+                is_period_start = any(
+                    segment.kind == TraceRun.KIND_PERIOD and bin_start <= segment.start < bin_end
+                    for segment in lane.list_segment
+                )
+                map_cover = TimelineView._innermost_cover(
+                    list_segment=lane.list_segment,
+                    bin_start=bin_start,
+                    bin_end=bin_end,
+                )
                 if not map_cover:
                     list_cell.append(TimelineView.GLYPH_PERIOD if is_period_start else TimelineView.GLYPH_IDLE)
                     continue
@@ -460,7 +489,7 @@ class TimelineView:
                 previous_role = lane.role
             list_part.append(f'<text x="{plot_left - 10}" y="{lane_y + 12.5:.1f}" font-size="11" fill="#6B7280" text-anchor="end">{escape(lane.name)}</text>')
             list_part.append(f'<rect x="{plot_left}" y="{lane_y:.1f}" width="{plot_width}" height="{TimelineView.SVG_LANE}" rx="2" fill="#F3F4F6"/>')
-            for segment in lane.list_segment:
+            for segment in sorted(lane.list_segment, key=lambda segment: segment.start - segment.end):
                 if segment.kind == TraceRun.KIND_PERIOD:
                     if self.start <= segment.start <= self.end:
                         list_part.append(
