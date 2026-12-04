@@ -19,7 +19,7 @@ See what runs inside your CUDA kernel, warp by warp, on cloud H200, B200 and B30
 1. Sign up at [console.marscompute.ai](https://console.marscompute.ai/register) (no approval), add credit and create a MarsTrace key (`mt_live_...`) ([steps](docs/account.md)).
 2. Install and set the key:
    ```bash
-   pip install 'git+https://github.com/mars-compute-ai/MarsTrace@v0.3.4'   # the package is mars-trace, the command marstrace
+   pip install 'git+https://github.com/mars-compute-ai/MarsTrace@v0.3.5'   # the package is mars-trace, the command marstrace
    export MARSTRACE_API_KEY=mt_live_...
    ```
 3. Connect your agent (below), then ask it, e.g. *"Trace `flash_fwd` in `src/attn.py` on a B300 at seqlen 8192 and show me where each warp role waits."*
