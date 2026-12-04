@@ -1,7 +1,8 @@
+import heapq
 from collections import defaultdict
 from dataclasses import dataclass
 from typing import Any
-from marstrace.trace.model import Distribution, Row, TraceRun
+from marstrace.trace.model import Distribution, Row, Segment, TraceRun
 
 
 @dataclass
@@ -45,8 +46,41 @@ class BubbleFinder:
     PERCENT = 100.0
 
     @staticmethod
+    def innermost_pieces(list_segment: list[Segment]) -> list[tuple[int, int, Segment | None]]:
+        """A row's time cut where any interval starts or ends, each piece held by the shortest interval
+        open over it (None where none is open), so nested and overlapping intervals count once.
+
+        Args:
+            list_segment: the row's work, wait and mixed intervals, in start order
+
+        Returns:
+            ``(start, end, segment)`` pieces from the first start to the last end, neighbours of the
+            same holder merged
+        """
+        list_point = sorted({point for segment in list_segment for point in (segment.start, segment.end)})
+        list_open: list[tuple[int, int, int]] = []
+        list_piece: list[tuple[int, int, Segment | None]] = []
+        next_index = 0
+        for piece_start, piece_end in zip(list_point, list_point[1:]):
+            while next_index < len(list_segment) and list_segment[next_index].start <= piece_start:
+                segment = list_segment[next_index]
+                heapq.heappush(list_open, (segment.end - segment.start, -segment.start, next_index))
+                next_index += 1
+            while list_open and list_segment[list_open[0][2]].end <= piece_start:
+                heapq.heappop(list_open)
+            holder = list_segment[list_open[0][2]] if list_open else None
+            if list_piece and list_piece[-1][2] is holder and list_piece[-1][1] == piece_start:
+                list_piece[-1] = (list_piece[-1][0], piece_end, holder)
+            else:
+                list_piece.append((piece_start, piece_end, holder))
+        return list_piece
+
+    @staticmethod
     def find(run: TraceRun) -> list[Bubble]:
-        """Every bubble of every row: the gaps between a row's intervals and its wait intervals.
+        """Every bubble of every row: the gaps between a row's intervals and its time in wait intervals.
+
+        Where intervals nest or overlap, the time belongs to the innermost one, so a wait inside
+        another wait, or work inside a wait, is not counted twice.
 
         Args:
             run: the run
@@ -56,38 +90,42 @@ class BubbleFinder:
         """
         list_bubble: list[Bubble] = []
         for row in run.list_row:
-            list_segment = [segment for segment in row.list_segment if segment.kind != TraceRun.KIND_PERIOD]
+            list_segment = sorted(
+                (segment for segment in row.list_segment if segment.kind != TraceRun.KIND_PERIOD),
+                key=lambda segment: segment.start,
+            )
             if not list_segment:
                 continue
-            covered_until = list_segment[0].start
+            list_piece = BubbleFinder.innermost_pieces(list_segment)
             previous: str | None = None
-            for segment in list_segment:
-                if segment.start > covered_until:
+            for index, (start, end, holder) in enumerate(list_piece):
+                if holder is None:
+                    following = next((piece[2] for piece in list_piece[index + 1 :] if piece[2] is not None), None)
                     list_bubble.append(
                         Bubble(
                             row=row,
                             kind=Bubble.KIND_GAP,
-                            start=covered_until,
-                            end=segment.start,
+                            start=start,
+                            end=end,
                             before=previous,
-                            after=segment.label,
-                            iteration=segment.iteration,
+                            after=following.label if following is not None else "",
+                            iteration=following.iteration if following is not None else 0,
                         )
                     )
-                if segment.kind == TraceRun.KIND_WAIT:
+                    continue
+                if holder.kind == TraceRun.KIND_WAIT:
                     list_bubble.append(
                         Bubble(
                             row=row,
                             kind=Bubble.KIND_WAIT,
-                            start=segment.start,
-                            end=segment.end,
+                            start=start,
+                            end=end,
                             before=previous,
-                            after=segment.label,
-                            iteration=segment.iteration,
+                            after=holder.label,
+                            iteration=holder.iteration,
                         )
                     )
-                covered_until = max(covered_until, segment.end)
-                previous = segment.label
+                previous = holder.label
         return list_bubble
 
     @staticmethod

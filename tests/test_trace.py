@@ -88,6 +88,33 @@ class BubbleTests(unittest.TestCase):
         self.assertTrue(all(bubble["duration"] >= 1 for bubble in report["longest"]))
 
 
+class NestedWaitTests(unittest.TestCase):
+    def test_a_wait_inside_another_wait_counts_once(self) -> None:
+        def segment(label: str, kind: str, start: int, end: int) -> Segment:
+            return Segment(label=label, role="MMA", kind=kind, start=start, end=end, iteration=0)
+
+        list_segment = [
+            segment("epilogue wait", TraceRun.KIND_WAIT, 0, 100),
+            segment("k wait", TraceRun.KIND_WAIT, 10, 30),
+            segment("mma issue", TraceRun.KIND_WORK, 30, 40),
+            segment("k wait", TraceRun.KIND_WAIT, 40, 60),
+            segment("store", TraceRun.KIND_WORK, 120, 150),
+        ]
+        list_piece = BubbleFinder.innermost_pieces(list_segment)
+        self.assertEqual([(start, end, holder.label if holder else None) for start, end, holder in list_piece], [
+            (0, 10, "epilogue wait"),
+            (10, 30, "k wait"),
+            (30, 40, "mma issue"),
+            (40, 60, "k wait"),
+            (60, 100, "epilogue wait"),
+            (100, 120, None),
+            (120, 150, "store"),
+        ])
+        wait = sum(end - start for start, end, holder in list_piece if holder is not None and holder.kind == TraceRun.KIND_WAIT)
+        self.assertEqual(wait, 90)
+        self.assertLessEqual(wait, 150)
+
+
 class StatsTests(unittest.TestCase):
     def test_regions_roles_and_overlap(self) -> None:
         report = TraceStats.report(TraceRun.load(TILES), top=3)
