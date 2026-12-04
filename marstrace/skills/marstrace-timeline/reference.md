@@ -61,6 +61,8 @@ or a warp.
 | --- | --- |
 | `no_trace_produced` | the session ended without a trace: no timeline exists. The other codes say why |
 | `session_turn_limit_reached`, `session_time_limit_reached` | the agent stopped at `[agent] max_turns` or `max_wall_seconds`. What it published is complete, but it may not have placed every probe it meant to: check the regions against `intent`. Raise the cap before submitting again |
+| `agent_input_cap_reached`, `agent_output_cap_reached`, `agent_call_cap_reached` | the service refused the agent's next model call at `[agent] max_input_tokens`, `max_output_tokens` or its call cap, and the session ended there. Raise that cap and bound the cost with `[limits] max_attempt_cost_usd` instead |
+| `agent_cost_cap_reached` | the service refused the agent's next model call at `[limits] max_attempt_cost_usd`. Raise it if the balance allows |
 | `agent_session_incomplete` | the agent's session ended early for another reason; read what was published with the same care |
 | `empty_trace` | nothing recorded: the sites never executed under this launch. No timeline exists |
 | `sites_without_records` | some sites never executed on the traced path; regions using them are empty |

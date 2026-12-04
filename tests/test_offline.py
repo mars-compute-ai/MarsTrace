@@ -10,6 +10,7 @@ from fake_service import EXAMPLE_DIRECTORY, FIXTURE_DIRECTORY
 from marstrace.binary import DslCache, KernelBinary
 from marstrace.cli import CommandLine
 from marstrace.trace.model import TraceRun
+from marstrace.workflow import MarsTraceWorkflow
 
 REPOSITORY = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -98,6 +99,17 @@ class WordingTests(unittest.TestCase):
         )
         self.assertEqual(TraceRun.short_kernel("_ZN9deep_gemm4implILi1EEEvv"), "deep_gemm::impl<…>")
         self.assertEqual(TraceRun.short_kernel("square_matrix_mul"), "square_matrix_mul")
+
+    def test_a_cap_that_ended_the_session_is_named(self) -> None:
+        list_line = MarsTraceWorkflow.ending_lines(
+            quality="unusable",
+            list_reason_code=["no_trace_produced", "agent_input_cap_reached"],
+        )
+        self.assertEqual(list_line[0], "quality   unusable no_trace_produced, agent_input_cap_reached")
+        self.assertEqual(len(list_line), 2)
+        self.assertIn("[agent] max_input_tokens", list_line[1])
+        self.assertIn("max_attempt_cost_usd", list_line[1])
+        self.assertEqual(MarsTraceWorkflow.ending_lines(quality="usable", list_reason_code=[]), ["quality   usable"])
 
     def test_the_samples_read_offline(self) -> None:
         for name in ("fa4-b300.json", "fa4-b300-correction-waits.json"):
