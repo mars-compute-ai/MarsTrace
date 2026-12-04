@@ -122,6 +122,7 @@ max_wall_seconds = 2400           # 60 to 2580: how long the agent works
 
 [limits]                          # optional
 max_attempts = 2                  # 1 to 3, 2 when absent: how often a failed attempt is retried
+max_attempt_cost_usd = 100        # optional, 1 to 100000: the most one attempt may cost
 ```
 
 - **Give the agent a way to run the launch.** A driver script with the shapes the user
@@ -279,9 +280,14 @@ read again at submission), then `marstrace_wait` until `status` is `succeeded`, 
 answer is lost, submit the same directory again with the same key: the client resends the
 recorded request, and the service answers with the job it already started.
 
-- **Keep the caps near what the task needs** with `[agent]` and `[limits] max_attempts`,
-  so the cost at the bounds the user agrees to stays small. One attempt costs less at its
-  bounds; a second one retries a failure at the price of what both use.
+- **Bound the cost with `[limits] max_attempt_cost_usd`**, not by lowering the token caps.
+  The cost at the bounds prices every input token at the dearest input rate, while most of a
+  session's input is cache reads; a token cap lowered to fit a budget ends the session before
+  it publishes a trace. The cost cap counts each token at its own rate, and the cost at the
+  bounds becomes the cap times the attempts. A session stopped at either cap ends early, so
+  leave room above the typical cost the estimate shows.
+- **A second attempt also retries platform failures**, which are not charged. One attempt
+  costs less at its bounds; a second one retries a failure at the price of what both use.
 - **`insufficient_credit`, `spending_limit_exceeded` and `billing_suspended`** mean the
   balance is below the minimum or billing is not active; they name the console page where
   credit is added. `spending_limit_exceeded` can also mean what is left of the key's own
