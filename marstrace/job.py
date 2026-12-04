@@ -1009,8 +1009,11 @@ class JobManifest:
         ):
             if not binary.runs_on(architecture):
                 raise ManifestError(
-                    f"{relative_path} targets {binary.target()}, but {self.hardware} is "
-                    f"{architecture}; rebuild it for {architecture}"
+                    binary.mismatch_text(
+                        relative_path=relative_path,
+                        hardware=self.hardware,
+                        architecture=architecture,
+                    )
                 )
         return map_entry
 

@@ -52,6 +52,14 @@ class WithoutKeyTests(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("targets sm_90a, but b300 is sm_103a", stderr)
 
+    def test_a_family_cubin_is_sent_to_its_own_hardware(self) -> None:
+        shutil.copy(os.path.join(FIXTURE_DIRECTORY, "k_sm_100f.cubin"), os.path.join(self.directory, "matmul.cubin"))
+        status, _, stderr = run_without_key("check", self.directory, "--hardware", "b300")
+        self.assertEqual(status, 1)
+        self.assertIn("targets sm_100f, a family cubin", stderr)
+        self.assertIn("architecture is sm_100", stderr)
+        self.assertNotIn("rebuild", stderr)
+
     def test_estimate_checks_the_manifest_before_asking_for_a_key(self) -> None:
         with open(os.path.join(self.directory, "marstrace.toml"), "a", encoding="utf-8") as manifest:
             manifest.write("\nhardwar = 'h200'\n")
