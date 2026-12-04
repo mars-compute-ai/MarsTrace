@@ -124,7 +124,7 @@ class MarsTraceWorkflow:
         "agent_input_cap_reached": "the agent reached [agent] max_input_tokens; raise it, and bound the cost with [limits] max_attempt_cost_usd",
         "agent_output_cap_reached": "the agent reached [agent] max_output_tokens; raise it, and bound the cost with [limits] max_attempt_cost_usd",
         "agent_call_cap_reached": "the agent reached its call cap; raise [agent] max_turns",
-        "agent_cost_cap_reached": "the agent reached [limits] max_attempt_cost_usd; raise it if the balance allows",
+        "agent_cost_cap_reached": "the agent's next model call could have passed [limits] max_attempt_cost_usd at its worst case; raise the cap",
         "session_turn_limit_reached": "the agent reached [agent] max_turns; raise it",
         "session_time_limit_reached": "the agent reached [agent] max_wall_seconds; raise it",
         "agent_session_incomplete": "the agent's session ended early for another reason",

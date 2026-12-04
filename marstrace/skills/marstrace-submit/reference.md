@@ -60,8 +60,11 @@ Settle these with the user before writing anything:
 
 - **The hardware.** Pick a hardware id from `marstrace hardware`: `h200`, `b200` or `b300`,
   among those it shows as available; `marstrace hardware` lists the hardware the account can
-  use. A cubin runs only on the SM version it was built for: H200 is `sm_90a`, B200
-  `sm_100a`, B300 `sm_103a` (which needs CUDA 12.9 or later to build).
+  use. A cubin is traced only on the SM version it was built for: H200 is `sm_90a`, B200
+  `sm_100a` or `sm_100f`, B300 `sm_103a` or `sm_103f` (which need CUDA 12.9 or later to
+  build). A family cubin built for another member of the family, such as `sm_100f` on a
+  B300, runs there from portable code that MarsTrace cannot trace: send it to the GPU of
+  its own SM.
 - **The CUDA version.** The agent's CUDA toolkit is one of the versions `marstrace hardware`
   lists for the hardware, the one marked default unless `cuda_version` names another. Pick
   the version the user builds with, or one at least as new as the toolkit that built the
@@ -81,6 +84,7 @@ Settle these with the user before writing anything:
 | TileLang | run it once, then `marstrace cubin find <name> --copy-to my-job` |
 | CuTeDSL | `mkdir -p <dir>`, then compile with `CUTE_DSL_KEEP=cubin CUTE_DSL_DUMP_DIR=<dir> CUTE_DSL_LINEINFO=1` (older releases: `CUTE_DSL_KEEP_CUBIN=1`); `CUTE_DSL_ARCH=sm_100a` targets another GPU (see section 4 for compiling without one). Then `marstrace cubin find <name> --dir <dir> --copy-to my-job --as k.cubin` |
 | only PTX at hand | `ptxas -arch=sm_90a -lineinfo -o k.cubin k.ptx`; MarsTrace takes cubins only |
+| a library that compiles its kernels at run time (DeepGEMM, other JIT libraries) | run the launch once locally with the library's kernel cache in a directory you choose, for the target SM (on a machine without that GPU, the library's own offline build for the target, if it has one), then `marstrace cubin find <kernel-name> --dir <cache> --copy-to my-job`. Ship the library and the driver as well, and say in `intent` that the library builds the kernel at run time, so the agent knows which build to trace |
 
 A cached cubin is built for the GPU the user ran it on. Check with
 `marstrace cubin show my-job/<file>.cubin`; when its target differs from the hardware,
@@ -188,9 +192,10 @@ max_attempt_cost_usd = 100        # optional, 1 to 100000: the most one attempt 
   beyond the launch, unrelated code. `.git` is never uploaded. All inputs of a job hold
   at most 256 MiB together.
 - **Size the caps.** The agent's turns and tokens cap its session, and `max_wall_seconds`
-  bounds it in time. The token caps and `max_attempts` are the only bounds on what a job
-  costs: there is no dollar cap. The job is charged the tokens it actually uses, usually far
-  less than the caps.
+  bounds it in time. `[limits] max_attempt_cost_usd` bounds what an attempt costs, counted
+  at each token's own rate; with `max_attempts` it bounds what the job costs. Keep the token
+  caps well above what the task needs and bound the cost with the dollar cap. The job is
+  charged the tokens it actually uses, usually far less than the caps.
 
 A job's `mode` is `fast` (the default): it delivers the trace and the analyser's summary of
 it, with where each finding sits. `thinking-light` and `thinking-heavy` trace the kernel the
