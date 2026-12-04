@@ -24,6 +24,8 @@ class KernelBinary:
         list_kernel: the kernel entry points the cubin defines
     """
 
+    # the suffix of a family target, whose cubin a later member of the family runs from portable code
+    SUFFIX_FAMILY = "f"
     ELF_MAGIC = b"\x7fELF"
     # ELF machine of CUDA binaries
     MACHINE_CUDA = 190
@@ -170,6 +172,33 @@ class KernelBinary:
             e.g. ``sm_90a``, or ``sm_90`` when the cubin does not record an ``a`` or ``f`` target
         """
         return f"sm_{self.sm}{self.suffix}"
+
+    def mismatch_text(
+        self,
+        relative_path: str,
+        hardware: str,
+        architecture: str,
+    ) -> str:
+        """Why the cubin cannot be traced on a hardware whose architecture it does not target.
+
+        Args:
+            relative_path: the cubin's path in the job directory
+            hardware: the hardware id, e.g. ``b300``
+            architecture: the hardware's architecture, e.g. ``sm_103a``
+
+        Returns:
+            the refusal, with what to do instead
+        """
+        if self.suffix == KernelBinary.SUFFIX_FAMILY:
+            return (
+                f"{relative_path} targets {self.target()}, a family cubin; on {hardware} ({architecture}) the "
+                f"driver runs its portable code, not the sm_{self.sm} code MarsTrace instruments, so it cannot "
+                f"be traced there. Trace it on the hardware whose architecture is sm_{self.sm} (see 'marstrace hardware')"
+            )
+        return (
+            f"{relative_path} targets {self.target()}, but {hardware} is {architecture}; "
+            f"rebuild it for {architecture}"
+        )
 
     def runs_on(self, architecture: str) -> bool:
         """Whether the cubin loads on a GPU of an architecture: a cubin runs on its own SM only.
