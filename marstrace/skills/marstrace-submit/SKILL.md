@@ -28,13 +28,13 @@ that starts the agent. Never ask for the key in the chat. Everything up to the e
 | GPU | hardware id | build for |
 | --- | --- | --- |
 | H200 | `h200` | `sm_90a` |
-| B200 | `b200` | `sm_100a` |
-| B300 | `b300` | `sm_103a` (CUDA 12.9 or later) |
+| B200 | `b200` | `sm_100a` or `sm_100f` |
+| B300 | `b300` | `sm_103a` or `sm_103f` (CUDA 12.9 or later) |
 
 ```bash
 nvcc -cubin -arch=sm_100a -lineinfo -o my-job/k.cubin k.cu         # CUDA C++
 marstrace cubin find <kernel-name> --copy-to my-job --as k.cubin   # Triton, torch.compile, TileLang: run it once first
-marstrace cubin show my-job/k.cubin                                # the target must read sm_90a / sm_100a / sm_103a
+marstrace cubin show my-job/k.cubin                                # the target must match the hardware: sm_90a, sm_100a/f, sm_103a/f
 ```
 
 CuTeDSL: `mkdir -p <dir>`, compile with `CUTE_DSL_KEEP=cubin CUTE_DSL_DUMP_DIR=<dir>
